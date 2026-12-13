@@ -1,0 +1,43 @@
+{
+  "domains": {
+    "network-engineering": "Network Engineering",
+    "automation": "Network Programming and Automation",
+    "telecommunications": "Telecommunications",
+    "unified-communications": "Unified Communications",
+    "cybersecurity": "Cybersecurity",
+    "observability": "Network Observability",
+    "cloud": "Cloud and Infrastructure",
+    "software": "Software Engineering"
+  },
+  "labCategories": [
+    "Routing and switching",
+    "Network troubleshooting",
+    "Python programming",
+    "Network automation",
+    "Network security",
+    "Unified communications",
+    "Network observability",
+    "Cloud infrastructure",
+    "Telecommunications and mobile networking"
+  ],
+  "blogCategories": [
+    "Engineering Insights",
+    "Technical Deep Dives",
+    "Building in Public",
+    "Troubleshooting Stories",
+    "Research and Experiments",
+    "Architecture and Design",
+    "Tutorials",
+    "Career and Learning"
+  ],
+  "resources": [
+    "Book",
+    "Course",
+    "Official documentation",
+    "RFC or standard",
+    "Engineering tool",
+    "Open-source project",
+    "Laboratory platform",
+    "Research paper"
+  ]
+}

@@ -1,0 +1,26 @@
+---
+import Index from '../../layouts/Index.astro';
+import { catalog, tagPath } from '../../lib/catalog';
+import { url } from '../../lib/urls';
+import EntryList from '../../components/EntryList.astro';
+export async function getStaticPaths() {
+  return [undefined, ...(await catalog()).tags].map((tag) => ({ params: { tag } }));
+}
+const { tag } = Astro.params,
+  lib = await catalog();
+---
+
+<Index
+  title={tag ? '#' + tag : 'Tags'}
+  description="Follow a subject across notes, exercises, projects and reading."
+  parents={tag ? [['Tags', 'tags/']] : []}
+>
+  <div class="chips" slot="tools">
+    {lib.tags.map((t) => (
+      <a href={url(tagPath(t))} aria-current={tag === t ? 'page' : undefined}>
+        #{t}
+      </a>
+    ))}
+  </div>
+  {tag && <EntryList entries={lib.all.filter((e) => e.data.tags.includes(tag))} mixed />}
+</Index>

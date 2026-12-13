@@ -1,0 +1,5 @@
+device,port,ipv4,prefix,gateway
+Host A,Ethernet,192.0.2.10,24,192.0.2.1
+R1,Gi0/0,192.0.2.1,24,
+R1,Gi0/1,198.51.100.1,24,
+Host B,Ethernet,198.51.100.10,24,198.51.100.1

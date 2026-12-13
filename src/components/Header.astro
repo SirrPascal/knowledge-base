@@ -1,0 +1,244 @@
+---
+import Search from '@lucide/astro/icons/search';
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
+import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
+import profile from '../config/profile.json';
+import { url } from '../lib/urls';
+const nav = [
+  ['Home', ''],
+  ['Knowledge', 'knowledge/'],
+  ['Journey', 'journey/'],
+  ['Labs', 'labs/'],
+  ['Projects', 'projects/'],
+  ['Blog', 'blog/'],
+  ['Resources', 'resources/'],
+  ['About', 'about/'],
+  ['Contact', 'contact/'],
+] as const;
+---
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href={url()}>
+      <img src={url('mark.svg')} alt="" width="32" height="32" />
+      {profile.name}
+    </a>
+    <nav id="nav" aria-label="Main">
+      {nav.map(([name, path]) => (
+        <a
+          href={url(path)}
+          aria-current={
+            (path ? Astro.url.pathname.startsWith(url(path)) : Astro.url.pathname === url())
+              ? 'page'
+              : undefined
+          }
+        >
+          {name}
+        </a>
+      ))}
+    </nav>
+    <div class="controls">
+      <button
+        class="search"
+        id="open-search"
+        aria-label="Search"
+        aria-keyshortcuts="Meta+k Control+k /"
+        aria-haspopup="dialog"
+      >
+        <Search size={19} />
+        <kbd aria-hidden="true"></kbd>
+      </button>
+      <span></span>
+      <button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <Moon size={20} class="moon" />
+        <Sun class="sun" size={21} />
+      </button>
+      <button id="menu" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false">
+        <Menu size={23} class="open" />
+        <X class="close" size={23} />
+      </button>
+    </div>
+  </div>
+</header>
+<script>
+  const theme = document.getElementById('theme')!;
+  const html = document.documentElement;
+  function sync() {
+    theme.setAttribute('aria-pressed', String(html.dataset.theme === 'dark'));
+  }
+  sync();
+  theme.onclick = () => {
+    html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    sync();
+    try {
+      localStorage.setItem('theme', html.dataset.theme);
+    } catch {}
+  };
+  const menu = document.getElementById('menu')!;
+  const nav = document.getElementById('nav')!;
+  function toggle(open: boolean) {
+    menu.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('visible', open);
+  }
+  menu.onclick = () => {
+    toggle(!nav.classList.contains('visible'));
+    if (nav.classList.contains('visible')) nav.querySelector('a')?.focus();
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('visible')) {
+      toggle(false);
+      menu.focus();
+    }
+  });
+  for (const evt of ['click', 'focusin'])
+    document.addEventListener(evt, (e) => {
+      if (e.target instanceof Node && !nav.contains(e.target) && !menu.contains(e.target))
+        toggle(false);
+    });
+</script>
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--canvas);
+    border-bottom: 1px solid var(--rule);
+  }
+  .bar,
+  .brand,
+  nav,
+  .controls,
+  button {
+    display: flex;
+    align-items: center;
+  }
+  .bar {
+    height: calc(var(--header) - 1px);
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .brand {
+    font-size: 1.13rem;
+    font-weight: 675;
+    letter-spacing: -0.04em;
+    gap: 0.65rem;
+    white-space: nowrap;
+  }
+  nav {
+    height: 100%;
+    gap: clamp(1rem, 2.1vw, 1.95rem);
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    color: var(--copy);
+    font-size: 0.91rem;
+    letter-spacing: -0.015em;
+    font-weight: 515;
+    position: relative;
+  }
+  nav a[aria-current] {
+    color: var(--accent);
+  }
+  nav a[aria-current]:after {
+    content: '';
+    height: 2px;
+    background: currentColor;
+    position: absolute;
+    inset: auto 0 -1px;
+  }
+  .controls {
+    gap: 0.65rem;
+  }
+  .controls span {
+    height: 21px;
+    border-left: 1px solid var(--rule);
+  }
+  button {
+    height: 42px;
+    justify-content: center;
+    min-width: 36px;
+    gap: 0.5rem;
+    color: var(--copy);
+  }
+  button.search {
+    padding: 0 0.25rem;
+  }
+  kbd:before {
+    content: '⌘ K';
+  }
+  kbd {
+    font: 500 0.75rem var(--sans);
+    color: var(--muted);
+    border: 1px solid var(--rule);
+    padding: 0.18rem 0.32rem;
+    border-radius: 5px;
+    background: var(--subtle);
+  }
+  #menu,
+  header :global(.sun),
+  :global([data-theme='dark']) header :global(.moon),
+  #menu[aria-expanded='false'] :global(.close),
+  #menu[aria-expanded='true'] :global(.open) {
+    display: none;
+  }
+  :global([data-theme='dark']) header :global(.sun) {
+    display: block;
+  }
+  @media (max-width: 1080px) {
+    #menu {
+      display: flex;
+    }
+    nav {
+      background: var(--canvas);
+      border-bottom: 1px solid var(--rule);
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      height: auto;
+      padding: 1rem var(--pad);
+      box-shadow: var(--shadow);
+      max-height: calc(100dvh - var(--header));
+      overflow: auto;
+    }
+    nav.visible {
+      display: block;
+    }
+    nav a {
+      padding: 0.7rem 0.25rem;
+      height: auto;
+      font-size: 1rem;
+    }
+    nav a[aria-current]:after,
+    kbd,
+    .controls span {
+      display: none;
+    }
+    .controls {
+      gap: 0.25rem;
+    }
+  }
+  @media (max-width: 480px) {
+    .bar {
+      gap: 0.2rem;
+    }
+    .brand {
+      font-size: 1rem;
+      gap: 0.4rem;
+    }
+    .brand img {
+      width: 26px;
+    }
+    .controls {
+      gap: 0;
+    }
+    .wrap {
+      width: calc(100% - 1.75rem);
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import Index from '../../../../layouts/Index.astro';
+import { domains, domainPath, catalog, titleCase } from '../../../../lib/catalog';
+import { url } from '../../../../lib/urls';
+import EntryList from '../../../../components/EntryList.astro';
+export async function getStaticPaths() {
+  const lib = await catalog();
+  return Object.keys(domains).flatMap((domain) =>
+    [undefined, ...lib.topics(domain)].map((topic) => ({ params: { domain, topic } })),
+  );
+}
+const { domain, topic } = Astro.params;
+const name = domains[domain!]!;
+const lib = await catalog();
+const notes = lib.notes.filter(
+  (e) => e.data.domain === domain && (!topic || topic === e.data.topic),
+);
+const parents: [string, string][] = [['Knowledge', 'knowledge/']];
+if (topic) parents.push([name, domainPath(domain!)]);
+---
+
+<Index
+  title={topic ? titleCase(topic) + ' · ' + name : name}
+  {parents}
+  description={
+    notes.length
+      ? 'Study notes and practical examples in ' + name + '.'
+      : 'No notes published in this domain yet.'
+  }
+>
+  <div slot="tools" class="chips">
+    {lib.topics(domain!).map((t) => (
+      <a href={url(domainPath(domain!) + t + '/')} aria-current={t === topic ? 'page' : undefined}>
+        {titleCase(t)}
+      </a>
+    ))}
+  </div>
+  {notes.length > 0 ? (
+    <EntryList entries={notes} />
+  ) : (
+    <a class="more" href={url('knowledge/#domains')}>
+      Browse other domains →
+    </a>
+  )}
+</Index>

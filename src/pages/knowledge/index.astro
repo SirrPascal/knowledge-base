@@ -1,0 +1,78 @@
+---
+import Index from '../../layouts/Index.astro';
+import { catalog, domains, domainPath, titleCase } from '../../lib/catalog';
+import { url } from '../../lib/urls';
+import EntryList from '../../components/EntryList.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+const library = await catalog();
+---
+
+<Index
+  title="Knowledge base"
+  description="Study notes on networking, programming and the systems that connect them. Browse by domain or search for a specific command."
+>
+  <div class="chips" slot="tools">
+    <a href="#domains">Browse domains</a>
+    <a href={url('tags/')}>Explore tags</a>
+    <button class="btn" data-search-section="Knowledge" aria-haspopup="dialog">
+      Search notes
+    </button>
+  </div>
+  <SectionHead title="Recent notes" />
+  <EntryList entries={library.notes.slice(0, 8)} />
+  <section id="domains" class="group">
+    <SectionHead title="Knowledge domains" />
+    <div class="domains">
+      {Object.entries(domains).map(([key, name]) => (
+        <div>
+          <a href={url(domainPath(key))}>
+            {name}
+            <ArrowUpRight size={17} />
+          </a>
+          <div class="inline">
+            {library.topics(key).map((t) => (
+              <a href={url(domainPath(key) + t + '/')}>{titleCase(t)}</a>
+            ))}
+            {!library.topics(key).length && 'No notes yet'}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Index>
+<style>
+  .domains {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2.5rem;
+  }
+  .domains > div {
+    padding: 1.35rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .domains > div > a {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .domains .inline {
+    color: var(--muted);
+    font-size: var(--sm);
+    margin-top: 0.5rem;
+    gap: 1rem;
+  }
+  .domains .inline a {
+    color: var(--accent);
+  }
+  .chips .btn {
+    padding: 0.35rem 0.75rem;
+    font-weight: 400;
+  }
+  @media (max-width: 760px) {
+    .domains {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

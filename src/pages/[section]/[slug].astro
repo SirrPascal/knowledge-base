@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import { catalog, type Entry } from '../../lib/catalog';
+import Reading from '../../layouts/Reading.astro';
+export async function getStaticPaths() {
+  return (await catalog()).all.map((entry) => ({
+    params: { section: entry.collection, slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+interface Props {
+  entry: Entry;
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const library = await catalog();
+---
+
+<Reading {entry} {library} {headings}>
+  <Content />
+</Reading>

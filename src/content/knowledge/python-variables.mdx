@@ -1,0 +1,53 @@
+---
+key: "python-variables"
+slug: "python-variables"
+title: "Introduction to Python variables and data types"
+description: "Represent interface names, counters and link state with appropriate Python types."
+published: "2026-12-13"
+updated: "2026-12-13"
+draft: false
+domain: "automation"
+topic: "python"
+difficulty: "Introductory"
+subtopic: "fundamentals"
+icon: "code"
+tags: ["python"]
+related: ["interface-analyser","python-docs"]
+references: [{"label":"Python tutorial · An informal introduction","url":"https://docs.python.org/3/tutorial/introduction.html"}]
+---
+
+## Names and values
+
+An assignment binds a name to an object. Choose a name that carries the unit or purpose of the value. In a network report, a speed in bits per second and a count of bytes are easy to confuse.
+
+```python
+interface = "Gi0/1"
+received_bytes = 125_000
+interval_seconds = 2.5
+link_up = True
+```
+
+## Choose a type
+
+| Type | Example use | Value |
+| --- | --- | --- |
+| `str` | Port identifier | `"Gi0/1"` |
+| `int` | Counter | `125000` |
+| `float` | Time interval | `2.5` |
+| `bool` | Link state | `True` |
+
+## Convert text at the boundary
+
+Text files often store counters as strings. Convert a known numeric field before using it in arithmetic. Keep identifiers as text to preserve leading zeroes.
+
+```python
+raw_count = "125000"
+bits = int(raw_count) * 8
+print(type(bits), bits)
+```
+
+> **Common mistake.** Multiplying the string `"12"` by two produces `"1212"`. Converting it to an integer first gives `24`.
+
+## Try it
+
+Replace the count with an empty string. Decide whether a missing sample should be skipped or reported. Treating it as zero could make a working interface look idle.

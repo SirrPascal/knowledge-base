@@ -1,0 +1,33 @@
+---
+import Shell from './Shell.astro';
+import Crumbs from '../components/Crumbs.astro';
+interface Props {
+  title: string;
+  description: string;
+  parents?: [string, string][];
+}
+const { title, description, parents = [] } = Astro.props;
+---
+
+<Shell {title} {description}>
+  <div class="wrap container">
+    <Crumbs items={[...parents, [title]]} />
+    <div class="intro">
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <slot name="tools" />
+    </div>
+    <slot />
+  </div>
+</Shell>
+<style>
+  .container {
+    --max: 990px;
+  }
+  .intro {
+    padding: 1.25rem 0 2.3rem;
+  }
+  .intro :global(.chips) {
+    margin-top: 1.4rem;
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+import Link from '@lucide/astro/icons/link';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+interface Props {
+  draft: boolean;
+}
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+{!Astro.props.draft && (
+  <div class="inline tools" data-pagefind-ignore>
+    <button class="btn" id="copy-link">
+      <Link size={16} /> <span aria-live="polite">Copy link</span>
+    </button>
+    <a
+      class="btn"
+      rel="noopener noreferrer"
+      target="_blank"
+      href={'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(canonical)}
+    >
+      Share on LinkedIn <ArrowUpRight size={16} />
+    </a>
+  </div>
+)}
+<script>
+  async function copy(text: string, node: HTMLElement) {
+    const previous = node.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      node.textContent = 'Copied!';
+    } catch {
+      node.textContent = 'Copy failed';
+    }
+    setTimeout(() => (node.textContent = previous), 1800);
+  }
+  const link = document.getElementById('copy-link');
+  if (link) link.onclick = () => copy(location.href.split('#')[0]!, link.querySelector('span')!);
+  for (const block of document.querySelectorAll('article pre')) {
+    const box = document.createElement('div');
+    box.className = 'snippet';
+    block.before(box);
+    const tag = document.createElement('span');
+    tag.textContent = block.getAttribute('data-language') || 'Code';
+    tag.className = 'lang';
+    const btn = document.createElement('button');
+    btn.setAttribute('aria-live', 'polite');
+    btn.setAttribute('data-pagefind-ignore', '');
+    btn.textContent = 'Copy';
+    btn.onclick = () => copy(block.textContent ?? '', btn);
+    block.setAttribute('tabindex', '0');
+    box.append(tag, btn, block);
+  }
+  for (const table of document.querySelectorAll<HTMLElement>('article table')) {
+    if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
+  }
+</script>
+<style>
+  .tools {
+    margin-block: 2rem;
+  }
+  .tools .btn {
+    font-size: 0.82rem;
+    padding: 0.5rem 0.7rem;
+  }
+</style>

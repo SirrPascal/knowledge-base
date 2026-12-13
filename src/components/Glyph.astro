@@ -1,0 +1,61 @@
+---
+import Network from '@lucide/astro/icons/network';
+import Terminal from '@lucide/astro/icons/square-terminal';
+import Code from '@lucide/astro/icons/code-xml';
+import Braces from '@lucide/astro/icons/braces';
+import Router from '@lucide/astro/icons/router';
+import Layers from '@lucide/astro/icons/layers';
+import Activity from '@lucide/astro/icons/activity';
+import Route from '@lucide/astro/icons/route';
+import Flask from '@lucide/astro/icons/flask-conical';
+import Book from '@lucide/astro/icons/book-open';
+const icons = {
+  terminal: Terminal,
+  network: Network,
+  code: Code,
+  braces: Braces,
+  router: Router,
+  layers: Layers,
+  activity: Activity,
+  path: Route,
+  lab: Flask,
+  book: Book,
+};
+interface Props {
+  icon: keyof typeof icons;
+}
+const { icon } = Astro.props;
+const Icon = icons[icon];
+---
+
+<span class={icon}>
+  <Icon size={21} stroke-width={1.8} />
+</span>
+<style>
+  span {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    height: 42px;
+    width: 42px;
+    background: var(--tint);
+    color: var(--accent);
+    border-radius: 10px;
+  }
+  .code,
+  .braces {
+    color: var(--purple);
+    background: var(--lilac);
+  }
+  .activity,
+  .path,
+  .lab {
+    color: var(--green);
+    background: var(--mint);
+  }
+  .router,
+  .layers {
+    color: var(--amber);
+    background: var(--cream);
+  }
+</style>

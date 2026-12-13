@@ -1,0 +1,130 @@
+---
+import '../styles/global.css';
+import profile from '../config/profile.json';
+import { url } from '../lib/urls';
+import Header from '../components/Header.astro';
+import Search from '../components/Search.astro';
+import Profiles from '../components/Profiles.astro';
+import Rss from '@lucide/astro/icons/rss';
+interface Props {
+  title: string;
+  description?: string;
+  article?: { published: Date; updated: Date };
+  cover?: string;
+  draft?: boolean;
+}
+const {
+  title,
+  description = profile.description,
+  article,
+  cover = 'social.png',
+  draft = false,
+} = Astro.props;
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site);
+const image = new URL(url(cover), site);
+const heading =
+  title === profile.name ? title + ' — ' + profile.publication : title + ' — ' + profile.name;
+const schema = article && {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  author: { '@type': 'Person', name: profile.name },
+  image: image.href,
+  url: canonical.href,
+  datePublished: article.published,
+  dateModified: article.updated,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {}
+    </script>
+    <title>{heading}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    {(draft || import.meta.env.DEV) && <meta name="robots" content="noindex,nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('mark.svg')} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={profile.publication}
+      href={url('rss.xml')}
+    />
+    <meta property="og:title" content={heading} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {article && (
+      <meta property="article:published_time" content={article.published.toISOString()} />
+    )}
+    {article && <meta property="article:modified_time" content={article.updated.toISOString()} />}
+    {schema && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
+      />
+    )}
+  </head>
+  <body>
+    <a class="skip btn" href="#main">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="wrap">
+      <div>
+        <strong>{profile.name}</strong>
+        <p>{profile.publication}</p>
+      </div>
+      <nav aria-label="Footer" class="inline">
+        <a href={url('about/')}>About</a>
+        <a href={url('contact/')}>Contact</a>
+        <Profiles />
+        <a href={url('tags/')}>Tags</a>
+        <a href={url('rss.xml')}>
+          <Rss size={15} /> RSS
+        </a>
+      </nav>
+    </footer>
+    <Search />
+  </body>
+</html>
+<style>
+  footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    border-top: 1px solid var(--rule);
+    margin-top: 5rem;
+    padding: 2.3rem 0 3rem;
+    font-size: var(--sm);
+  }
+  footer nav {
+    gap: 1.25rem;
+    color: var(--copy);
+  }
+  footer p {
+    color: var(--muted);
+  }
+</style>

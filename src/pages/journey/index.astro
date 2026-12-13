@@ -1,0 +1,12 @@
+---
+import Index from '../../layouts/Index.astro';
+import Paths from '../../components/Paths.astro';
+import { catalog } from '../../lib/catalog';
+---
+
+<Index
+  title="Learning journey"
+  description="Study paths and their latest recorded milestones. Each state describes a specific skill or exercise."
+>
+  <Paths library={await catalog()} />
+</Index>

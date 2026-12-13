@@ -1,0 +1,80 @@
+---
+import { type Catalog, pathOf } from '../lib/catalog';
+import { url } from '../lib/urls';
+import Glyph from './Glyph.astro';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+interface Props {
+  library: Catalog;
+  activeOnly?: boolean;
+}
+const { library, activeOnly } = Astro.props;
+const records = library.paths
+  .map((path) => ({ path, current: library.milestones(path.data.key)[0] }))
+  .filter((r) => !activeOnly || r.current?.data.state === 'Studying');
+---
+
+<div class:list={['paths', { mini: activeOnly }]}>
+  {records.map(({ path, current }) => (
+    <a href={url(pathOf(path))}>
+      <Glyph icon={path.data.icon} />
+      <div class="info">
+        <strong>{path.data.title}</strong>
+        <p>{current?.data.title ?? path.data.description}</p>
+      </div>
+      {!activeOnly && <span class="state">{current?.data.state ?? 'No milestone'}</span>}
+      <ChevronRight size={17} />
+    </a>
+  ))}
+</div>
+<style>
+  a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-top: 1px solid var(--rule);
+    padding: 1.35rem 0;
+    line-height: 1.45;
+  }
+  .info {
+    flex: 1;
+    min-width: 0;
+  }
+  strong {
+    font-weight: 600;
+    letter-spacing: -0.023em;
+  }
+  p {
+    color: var(--muted);
+    font-size: var(--sm);
+    margin-top: 0.15rem;
+  }
+  .state {
+    font-size: var(--sm);
+    color: var(--muted);
+  }
+  a :global(svg.lucide-chevron-right) {
+    color: var(--muted);
+  }
+  .mini a {
+    padding: 1.12rem 0;
+    gap: 0.8rem;
+  }
+  .mini strong {
+    font-size: 0.98rem;
+  }
+  .mini p {
+    font-size: 0.84rem;
+  }
+  @media (max-width: 560px) {
+    .state {
+      font-size: 0.75rem;
+      max-width: 5rem;
+    }
+    a {
+      gap: 0.65rem;
+    }
+    .paths:not(.mini) a > :global(span:first-child) {
+      display: none;
+    }
+  }
+</style>

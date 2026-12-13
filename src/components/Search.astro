@@ -1,0 +1,199 @@
+---
+import Search from '@lucide/astro/icons/search';
+import X from '@lucide/astro/icons/x';
+import { url } from '../lib/urls';
+import { labels } from '../lib/catalog';
+---
+
+<dialog id="search" aria-label="Search the site" data-base={url()}>
+  <div class="field">
+    <Search size={21} />
+    <input
+      aria-label="Search content"
+      autofocus
+      type="search"
+      placeholder="Search notes, labs, projects…"
+      autocomplete="off"
+    />
+    <button aria-label="Close search">
+      <X size={22} />
+    </button>
+  </div>
+  <div class="filters">
+    <select aria-label="Filter by section">
+      <option value="">All sections</option>
+      {Object.values(labels).map((label) => (
+        <option>{label}</option>
+      ))}
+    </select>
+    <span role="status"></span>
+  </div>
+  <div class="results"></div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#search')!;
+  const input = dialog.querySelector('input')!,
+    filter = dialog.querySelector('select')!;
+  const results = dialog.querySelector<HTMLElement>('.results')!,
+    status = dialog.querySelector<HTMLElement>('[role=status]')!;
+  const base = dialog.dataset.base!;
+  function open(section = '') {
+    filter.value = section;
+    dialog.showModal();
+    input.focus();
+    input.select();
+    run();
+  }
+  document.getElementById('open-search')!.onclick = () => open();
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-search-section]')
+    .forEach((btn) => (btn.onclick = () => open(btn.dataset.searchSection)));
+  dialog.querySelector('button')!.onclick = () => dialog.close();
+  dialog.addEventListener('click', (e) => {
+    if (e.target !== dialog) return;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom)
+      dialog.close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dialog.open && !e.isComposing) {
+      e.preventDefault();
+      dialog.close();
+      return;
+    }
+    if (
+      ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') ||
+      (e.key === '/' && !dialog.open && !(e.target instanceof HTMLInputElement))
+    ) {
+      e.preventDefault();
+      open();
+    }
+  });
+  type Hit = {
+    url: string;
+    meta: { title: string; section: string; description: string };
+    body?: string;
+  };
+  let preview: Promise<Hit[]> | undefined;
+  async function search(q: string, section: string): Promise<Hit[]> {
+    if (import.meta.env.DEV) {
+      preview ??= fetch(base + 'local-search.json').then((r) => r.json() as Promise<Hit[]>);
+      return (await preview).filter(
+        (item) =>
+          (!section || item.meta.section === section) &&
+          q
+            .toLowerCase()
+            .split(/\s+/)
+            .every((w) => JSON.stringify(item).toLowerCase().includes(w)),
+      );
+    }
+    const modulePath = base + 'pagefind/pagefind.js';
+    const index = await import(/* @vite-ignore */ modulePath);
+    const response = await index.search(q || null, { filters: section ? { section } : {} });
+    return Promise.all(
+      response.results.slice(0, 40).map((r: { data: () => Promise<Hit> }) => r.data()),
+    );
+  }
+  let request = 0;
+  async function run() {
+    const id = ++request,
+      q = input.value.trim(),
+      section = filter.value;
+    results.replaceChildren();
+    if (!q && !section) {
+      status.innerText = 'Type to search or choose a section';
+      return;
+    }
+    status.innerText = 'Searching…';
+    try {
+      const hits = await search(q, section);
+      if (id !== request) return;
+      status.innerText = hits.length
+        ? hits.length >= 40
+          ? 'Top 40 results'
+          : hits.length + ' result' + (hits.length === 1 ? '' : 's')
+        : 'No matches. Try another term.';
+      for (const hit of hits.slice(0, 40)) {
+        const a = document.createElement('a');
+        a.href = hit.url;
+        for (const [tag, value] of [
+          ['small', hit.meta.section],
+          ['strong', hit.meta.title],
+          ['span', hit.meta.description],
+        ] as const) {
+          const el = document.createElement(tag);
+          el.textContent = value;
+          a.append(el);
+        }
+        results.append(a);
+      }
+    } catch {
+      if (id === request) status.innerText = 'Search is unavailable. Please try again.';
+    }
+  }
+  input.oninput = run;
+  filter.onchange = run;
+</script>
+<style>
+  dialog {
+    padding: 0;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: var(--float);
+    width: min(640px, 94vw);
+    margin: 12vh auto;
+    max-height: 76dvh;
+  }
+  dialog::backdrop {
+    background: #0c172b70;
+  }
+  .field,
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .field input {
+    outline: none;
+    border: 0;
+    background: transparent;
+    flex: 1;
+    min-width: 0;
+  }
+  .field:focus-within {
+    box-shadow: inset 0 -2px var(--accent);
+  }
+  .filters {
+    font-size: var(--sm);
+    color: var(--muted);
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  select {
+    color: var(--ink);
+    background: var(--subtle);
+    padding: 0.4rem;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+  }
+  .results :global(a) {
+    display: grid;
+    padding: 1rem 1.2rem;
+    gap: 0.2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .results :global(a:hover) {
+    background: var(--tint);
+  }
+  .results :global(small) {
+    color: var(--accent);
+  }
+  .results :global(span) {
+    color: var(--muted);
+    font-size: var(--sm);
+  }
+</style>

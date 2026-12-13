@@ -1,0 +1,17 @@
+---
+import Index from '../layouts/Index.astro';
+import { Content } from '../content/about.md';
+import { url } from '../lib/urls';
+import profile from '../config/profile.json';
+import '../styles/prose.css';
+---
+
+<Index title={'About ' + profile.name} description={profile.introduction}>
+  <div class="prose">
+    <Content />
+  </div>
+  <div class="group chips">
+    <a href={url('journey/')}>Learning journey</a>
+    <a href={url('contact/')}>Contact</a>
+  </div>
+</Index>

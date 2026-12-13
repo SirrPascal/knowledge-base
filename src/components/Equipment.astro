@@ -1,0 +1,180 @@
+---
+/* Orthographic projection. Reuse one face coordinate system for the two banks of ports. */
+const series = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+
+<svg
+  class="drawing"
+  viewBox="0 0 540 320"
+  fill="none"
+  stroke="currentColor"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+  aria-hidden="true"
+>
+  <defs>
+    <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".88" fill="currentColor" opacity=".42" stroke="none" />
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset="45%" stop-color="white" />
+      <stop offset="100%" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="fade-grid">
+      <ellipse cx="270" cy="155" rx="307" ry="187" fill="url(#fade)" />
+    </mask>
+    <pattern
+      id="hatch"
+      width="3.3"
+      height="3.3"
+      patternTransform="rotate(28)"
+      patternUnits="userSpaceOnUse"
+    >
+      <path d="M0 0v4" stroke-width="1.1" opacity=".6" />
+    </pattern>
+    <g id="port" stroke-width=".85">
+      <path fill="var(--hatch)" d="M0 0h9v8H0z" />
+      <path fill="currentColor" d="M1 1h7v5H6v1H3V6H1z" />
+      <path d="M2 1v2m1.5-2v2M5 1v2m1.5-2v2" stroke="var(--canvas)" stroke-width=".6" />
+    </g>
+    <g id="hardware" stroke-width="1.45">
+      <path d="M126 98 232 40l186 78-106 58Z" fill="var(--blueprint)" />
+      <path d="m131 98 101-55 181 75-101 55z" opacity=".52" stroke-width=".65" />
+      <g transform="matrix(1 .419 -1 .547 232 40)" stroke-width=".85">
+        {[12, 161].map((x) => series(6).map((i) => <path d={`M${x + i * 2.45} 24v54`} />))}
+        <g transform="translate(93 53)" stroke-width="3">
+          <path d="M-22 -7h40l-7-6m11 20h-40l7 6M-7 -19v10m14 28V9" />
+          <path d="M-13 -14l6-6 6 6m2 28 6 6 6-6" />
+        </g>
+        {[
+          [5, 5],
+          [181, 5],
+          [5, 101],
+          [181, 101],
+        ].map(([x, y]) => (
+          <circle cx={x} cy={y} r="1" />
+        ))}
+      </g>
+      <g transform="matrix(1 .41935 0 1 126 98)">
+        <path d="M0 0h186v36H0z" fill="var(--canvas)" />
+        <path d="M3 3h180v30H3z" fill="var(--blueprint)" stroke-width=".8" />
+        <path d="M4 30h178" stroke-width=".65" />
+        {series(12).map((i) => (
+          <g transform={`translate(${37 + i * 10.5 + Math.floor(i / 4) * 2} 8)`}>
+            <use href="#port" />
+            <use href="#port" y="10" />
+            <path d="M1 5h2" transform="translate(0 -7)" stroke-width="1.3" />
+          </g>
+        ))}
+        <path d="M9 9h19m-19 3h12" stroke-width="1.4" />
+        {series(3).map((i) => (
+          <circle
+            cx={10 + i * 6}
+            cy="22"
+            r="1.6"
+            fill={i === 1 ? 'var(--canvas)' : 'currentColor'}
+            stroke-width="1"
+          />
+        ))}
+        <path d="M171 10h8v14h-8z" fill="var(--hatch)" stroke-width=".9" />
+      </g>
+      <g transform="matrix(1 -.54717 0 1 312 176)">
+        <path d="M0 0h106v36H0z" fill="var(--hatch)" />
+        <path d="M0 0h106v36H0z" fill="url(#hatch)" />
+        <path d="M3 3h100v30H3z" stroke-width=".7" />
+        {series(17).map((i) => (
+          <path d={`M${14 + i * 3.3} 10v16`} stroke-width="1.9" />
+        ))}
+        <path d="M79 8h19v19H79z" fill="var(--blueprint)" stroke-width="1" />
+        {series(5).map((i) => (
+          <path d={`M82 ${11 + i * 3}h13`} stroke-width="1" />
+        ))}
+      </g>
+    </g>
+    <g id="node">
+      <circle r="6" fill="var(--canvas)" stroke-width="1.4" />
+      <circle r="2.6" fill="currentColor" stroke="none" />
+    </g>
+    <path id="cross" d="M-4 0h8M0-4v8" />
+  </defs>
+  <rect width="540" height="320" fill="url(#dots)" mask="url(#fade-grid)" stroke="none" />
+  <g opacity=".65">
+    {[
+      [31, 129],
+      [118, 30],
+      [348, 33],
+      [498, 111],
+      [508, 252],
+      [224, 285],
+      [72, 277],
+    ].map(([x, y]) => (
+      <use href="#cross" x={x} y={y} />
+    ))}
+  </g>
+  <g stroke-width="1.2" stroke-dasharray="4 4" opacity=".75">
+    <path d="M9 87h82l112 48M308 106l110-60h100M344 146l145 61h43M244 205l-126 69H8M376 222l97 41h38" />
+  </g>
+  <g stroke-width="1.6">
+    <path d="M63 59v17l109 46M451 58 360 108M400 165l71 30v19M203 159l-77 42H49" />
+    <g transform="translate(63 48)" fill="var(--blueprint)">
+      <path d="M-13 11h28a9 9 0 0 0 0-18 15 15 0 0 0-28 0 9 9 0 0 0 0 18z" />
+    </g>
+    <g transform="translate(451 42)" fill="var(--blueprint)">
+      <rect x="-22" y="-15" width="44" height="32" rx="3" />
+      <path d="m-12-5 6 6-6 6M-1 8h9" stroke-width="2" />
+    </g>
+    <g transform="translate(471 232)" fill="var(--blueprint)">
+      <circle r="18" />
+      <ellipse rx="8" ry="18" />
+      <path d="M-18 0h36M-15-10q15 5 30 0M-15 10q15-5 30 0" />
+    </g>
+  </g>
+  <use href="#node" x="49" y="201" />
+  <use href="#node" x="92" y="87" />
+  <use href="#node" x="489" y="207" />
+  <path d="M118 192 305 271l125-69-187-77z" stroke="none" fill="url(#hatch)" opacity=".5" />
+  <use href="#hardware" y="47" />
+  <path d="M139 136v7l161 68 105-57v-6" fill="currentColor" />
+  <use href="#hardware" />
+  <g stroke-width="2.1">
+    <path d="M168 142v5l-79 43v40l-43 24H14M200 155v9l-72 39v27l-42 23" />
+    <path d="M241 218v15l-64 35v27M274 231v18l-29 16M383 182l51 21v65l-42 23" />
+  </g>
+  {[
+    [168, 142],
+    [200, 155],
+    [241, 218],
+    [274, 231],
+    [383, 182],
+  ].map(([x, y]) => (
+    <circle cx={x} cy={y} r="3" fill="var(--canvas)" stroke-width="2" />
+  ))}
+  {[
+    [86, 253],
+    [177, 295],
+    [245, 265],
+    [392, 291],
+    [14, 254],
+    [434, 203],
+  ].map(([x, y]) => (
+    <use href="#node" x={x} y={y} />
+  ))}
+  <g fill="currentColor" stroke="none" font-family="var(--mono)" font-size="10" letter-spacing="1">
+    <text x="36" y="221">
+      Gi0/1
+    </text>
+    <text x="323" y="265">
+      SW-01
+    </text>
+    <text x="368" y="72">
+      01
+    </text>
+  </g>
+</svg>
+<style>
+  .drawing {
+    color: var(--diagram);
+    width: 100%;
+    display: block;
+  }
+</style>

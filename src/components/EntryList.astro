@@ -1,0 +1,119 @@
+---
+import type { Entry } from '../lib/catalog';
+import { labels, pathOf, titleCase } from '../lib/catalog';
+import { url, labelDate } from '../lib/urls';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Glyph from './Glyph.astro';
+interface Props {
+  entries: Entry[];
+  compact?: boolean;
+  mixed?: boolean;
+}
+const { entries, compact = false, mixed = false } = Astro.props;
+const date = (e: Entry) => (e.collection === 'blog' ? e.data.published : e.data.updated);
+function context(e: Entry) {
+  if (mixed) return labels[e.collection];
+  switch (e.collection) {
+    case 'knowledge':
+      return titleCase(e.data.topic);
+    case 'labs':
+    case 'blog':
+      return e.data.category;
+    case 'projects':
+      return e.data.stack.join(' · ');
+    case 'resources':
+      return e.data.format;
+    case 'milestones':
+      return e.data.state;
+    default:
+      return '';
+  }
+}
+---
+
+<div class:list={['rows', { compact }]}>
+  {entries.map((e) => (
+    <a href={url(pathOf(e))}>
+      <Glyph icon={e.data.icon} />
+      <div class="info">
+        <div class="row-title">
+          {e.data.title}
+          {e.data.draft && <span class="flag">Draft</span>}
+        </div>
+        {!compact && <p>{e.data.description}</p>}
+        <div class="meta">
+          <span>{context(e)}</span>
+          {'status' in e.data ? (
+            <span>{e.data.status}</span>
+          ) : (
+            <time datetime={date(e).toISOString()}>{labelDate(date(e))}</time>
+          )}
+        </div>
+      </div>
+      <ArrowUpRight size={18} />
+    </a>
+  ))}
+</div>
+<style>
+  .rows a {
+    display: flex;
+    gap: 1.1rem;
+    align-items: center;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .rows {
+    border-top: 1px solid var(--rule);
+  }
+  .info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .row-title {
+    font-size: 1.12rem;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+    font-weight: 610;
+  }
+  .info .flag {
+    margin-left: 0.5rem;
+  }
+  .info p {
+    margin: 0.3rem 0 0.5rem;
+    font-size: 0.96rem;
+  }
+  .meta {
+    font-size: 0.82rem;
+    margin-top: 0.3rem;
+    gap: 0.45rem;
+  }
+  .rows a > :global(svg) {
+    color: var(--muted);
+  }
+  .rows a:hover > :global(svg) {
+    color: var(--accent);
+  }
+  .compact a {
+    padding: 1.13rem 0;
+    gap: 1rem;
+  }
+  .compact .row-title {
+    font-size: 1.04rem;
+  }
+  @media (max-width: 540px) {
+    .rows a {
+      gap: 0.8rem;
+    }
+    .rows a > :global(svg) {
+      display: none;
+    }
+    .row-title,
+    .compact .row-title {
+      font-size: 1rem;
+    }
+    .meta {
+      font-size: 0.78rem;
+    }
+  }
+</style>

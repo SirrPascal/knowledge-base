@@ -1,0 +1,24 @@
+---
+import Index from '../layouts/Index.astro';
+import profile from '../config/profile.json';
+import Profiles from '../components/Profiles.astro';
+import { url } from '../lib/urls';
+---
+
+<Index
+  title="Contact"
+  description={'Professional enquiries and conversations with ' + profile.name + '.'}
+>
+  <div class="chips">
+    <Profiles />
+  </div>
+  {!profile.email && !profile.profiles.length && (
+    <p class="empty">
+      No public contact details are listed yet. You can follow new articles via{' '}
+      <a class="text-link" href={url('rss.xml')}>
+        RSS
+      </a>
+      .
+    </p>
+  )}
+</Index>

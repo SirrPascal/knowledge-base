@@ -1,0 +1,30 @@
+---
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import { url } from '../lib/urls';
+interface Props {
+  items: [string, string?][];
+}
+---
+
+<nav aria-label="Breadcrumb" class="inline">
+  <a href={url()}>Home</a>
+  {Astro.props.items.map(([name, path]) => (
+    <>
+      <ChevronRight size={14} />
+      {path ? <a href={url(path)}>{name}</a> : <span aria-current="page">{name}</span>}
+    </>
+  ))}
+</nav>
+<style>
+  nav {
+    font-size: var(--sm);
+    color: var(--muted);
+    padding-block: 1.6rem;
+    gap: 0.45rem;
+    line-height: 1.45;
+  }
+  span {
+    color: var(--copy);
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+import { type Catalog, type Entry, domains, domainPath, pathOf, titleCase } from '../lib/catalog';
+import { url } from '../lib/urls';
+interface Props {
+  library: Catalog;
+  entry: Entry;
+}
+const { library, entry } = Astro.props;
+const domain = entry.data.domain!;
+---
+
+<nav aria-label="Library">
+  <a class="label" href={url('knowledge/')}>
+    Knowledge base
+  </a>
+  {Object.entries(domains).map(([key, name]) =>
+    key === domain ? (
+      <div class="current">
+        <a href={url(domainPath(key))}>{name}</a>
+        {library.topics(key).map((topic) => (
+          <div class="topic">
+            <a href={url(domainPath(key) + topic + '/')}>{titleCase(topic)}</a>
+            {library.byDomain
+              .get(key)
+              ?.filter((n) => n.data.topic === topic)
+              .map((note) => (
+                <div>
+                  {note.data.subtopic && <span>{titleCase(note.data.subtopic)}</span>}
+                  <a
+                    class="note-link"
+                    href={url(pathOf(note))}
+                    aria-current={entry.id === note.id ? 'page' : undefined}
+                  >
+                    {note.data.title}
+                  </a>
+                </div>
+              ))}
+          </div>
+        ))}
+      </div>
+    ) : (
+      <a href={url(domainPath(key))}>{name}</a>
+    ),
+  )}
+</nav>
+<style>
+  nav {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  a {
+    display: block;
+    padding: 0.45rem 0;
+  }
+  .label {
+    font-weight: 650;
+    padding-top: 0;
+    color: var(--ink);
+    font-size: 0.95rem;
+    margin-bottom: 0.45rem;
+  }
+  .current > a {
+    font-weight: 620;
+    color: var(--accent);
+  }
+  .topic {
+    margin: 0.35rem 0 0.75rem;
+    border-left: 1px solid var(--rule);
+    padding-left: 0.8rem;
+  }
+  .topic > a {
+    font-weight: 600;
+    color: var(--copy);
+  }
+  .topic span {
+    display: block;
+    text-transform: uppercase;
+    font: 500 0.67rem var(--mono);
+    letter-spacing: 0.065em;
+    margin: 0.45rem 0 0.2rem;
+  }
+  .note-link {
+    padding: 0.4rem 0.55rem;
+    border-radius: 5px;
+    margin-left: -0.55rem;
+  }
+  .note-link[aria-current] {
+    color: var(--accent);
+    background: var(--tint);
+    font-weight: 550;
+  }
+</style>

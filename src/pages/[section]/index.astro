@@ -1,0 +1,77 @@
+---
+import Index from '../../layouts/Index.astro';
+import { catalog } from '../../lib/catalog';
+import EntryList from '../../components/EntryList.astro';
+import { url, slugify } from '../../lib/urls';
+import Rss from '@lucide/astro/icons/rss';
+export function getStaticPaths() {
+  return (['projects', 'labs', 'blog', 'resources'] as const).map((section) => ({
+    params: { section },
+    props: { section },
+  }));
+}
+interface Props {
+  section: 'projects' | 'labs' | 'blog' | 'resources';
+}
+const { section } = Astro.props;
+const [title, description] = (
+  {
+    projects: [
+      'Projects',
+      'Engineering case studies, design decisions and the checks still ahead.',
+    ],
+    labs: [
+      'Laboratory',
+      'Practical networking and Python exercises with synthetic inputs, configurations and verification steps.',
+    ],
+    resources: [
+      'Resources',
+      'Documentation, standards and tools for studying network engineering.',
+    ],
+    blog: [
+      'Blog',
+      'Longer articles on engineering decisions, experiments and lessons from the lab.',
+    ],
+  } as const
+)[section];
+const lib = await catalog();
+const entries = lib.of(section);
+if (section === 'blog') entries.sort((a, b) => +b.data.published - +a.data.published);
+const group = (e: (typeof entries)[number]) =>
+  'category' in e.data ? e.data.category : 'format' in e.data ? e.data.format : '';
+const groups = [...new Set(entries.map(group))];
+---
+
+<Index {title} {description}>
+  <div class="chips" slot="tools">
+    {section === 'blog' && (
+      <a href={url('rss.xml')}>
+        <Rss size={15} /> Subscribe via RSS
+      </a>
+    )}
+    {groups.length > 1 && groups.map((g) => <a href={'#' + slugify(g)}>{g}</a>)}
+  </div>
+  {!entries.length && (
+    <div class="empty">
+      No articles published yet. In the meantime,{' '}
+      <a class="text-link" href={url('knowledge/')}>
+        explore the study notes
+      </a>
+      .
+    </div>
+  )}
+  {groups.map((g) => (
+    <section id={g ? slugify(g) : undefined}>
+      {g && <h2>{g}</h2>}
+      <EntryList entries={entries.filter((e) => group(e) === g)} />
+    </section>
+  ))}
+</Index>
+<style>
+  section + section {
+    margin-top: 2.5rem;
+  }
+  h2 {
+    margin-bottom: 1rem;
+  }
+</style>

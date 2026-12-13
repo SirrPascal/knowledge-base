@@ -1,0 +1,11 @@
+---
+import profile from '../config/profile.json';
+const links: { label: string; url: string }[] = profile.profiles;
+---
+
+{profile.email && <a href={'mailto:' + profile.email}>{profile.email}</a>}
+{links.map((link) => (
+  <a href={link.url} rel="me">
+    {link.label} ↗
+  </a>
+))}

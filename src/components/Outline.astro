@@ -1,0 +1,53 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props {
+  headings: MarkdownHeading[];
+}
+const links = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<nav aria-label="On this page">
+  {links.map((h) => (
+    <a href={'#' + h.slug} class:list={{ nested: h.depth === 3 }}>
+      {h.text}
+    </a>
+  ))}
+</nav>
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.rail a[href^="#"]'));
+  function follow() {
+    let current = links[0];
+    for (const link of links) {
+      const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (target && target.getBoundingClientRect().top < 140) current = link;
+    }
+    links.forEach((link) => {
+      if (current === link) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  if (links.length) {
+    follow();
+    window.addEventListener('scroll', follow, { passive: true });
+  }
+</script>
+<style>
+  nav {
+    display: grid;
+    line-height: 1.45;
+    font-size: 0.86rem;
+    margin-top: 0.8rem;
+    color: var(--muted);
+  }
+  a {
+    padding: 0.42rem 0.9rem;
+    border-left: 1px solid var(--rule);
+  }
+  a[aria-current] {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  .nested {
+    padding-left: 1.7rem;
+  }
+</style>

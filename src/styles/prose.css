@@ -1,0 +1,127 @@
+.prose {
+  max-width: var(--measure);
+  font-size: 1.045rem;
+  line-height: 1.8;
+  color: var(--copy);
+  overflow-wrap: anywhere;
+}
+.prose > * + * {
+  margin-top: 1.25rem;
+}
+.prose :is(h2, h3, h4) {
+  margin-top: 2.35rem;
+  color: var(--ink);
+}
+.prose h2 {
+  font-size: 1.8rem;
+}
+.prose h3 {
+  font-size: 1.25rem;
+}
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.prose li + li {
+  margin-top: 0.45rem;
+}
+.prose blockquote {
+  margin-inline: 0;
+  background: var(--tint);
+  border-left: 3px solid var(--accent);
+  padding: 1rem 1.25rem;
+  font-size: 0.96rem;
+  border-radius: 0 8px 8px 0;
+}
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+.prose :not(pre) > code {
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  background: var(--subtle);
+  padding: 0.08em 0.28em;
+  border-radius: 4px;
+}
+.prose pre {
+  padding: 2.7rem 1.15rem 1.15rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  max-width: 100%;
+  background: var(--surface) !important;
+}
+[data-theme='dark'] .prose .astro-code,
+[data-theme='dark'] .prose .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+.snippet {
+  position: relative;
+  margin-top: 1.3rem;
+  max-width: 100%;
+}
+.snippet button,
+.snippet .lang {
+  position: absolute;
+  top: 0.55rem;
+  font: 500 0.75rem var(--mono);
+  color: var(--muted);
+  padding: 0.3rem 0.5rem;
+}
+.snippet button {
+  right: 0.7rem;
+  border-radius: 5px;
+  background: var(--subtle);
+  border: 1px solid var(--rule);
+}
+.snippet button:hover {
+  color: var(--accent);
+}
+.snippet .lang {
+  left: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.prose table {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  white-space: normal;
+}
+.prose :is(th, td) {
+  padding: 0.7rem 0.9rem;
+  vertical-align: top;
+  border: 1px solid var(--rule);
+  text-align: left;
+  min-width: 7rem;
+}
+.prose th {
+  color: var(--ink);
+  background: var(--subtle);
+}
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem;
+}
+.prose img {
+  display: block;
+  margin: auto;
+}
+@media (max-width: 600px) {
+  .prose {
+    font-size: 1rem;
+  }
+  .prose h2 {
+    font-size: 1.54rem;
+  }
+}
