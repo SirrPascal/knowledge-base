@@ -42,20 +42,44 @@ try {
       .png()
       .toBuffer()
   ).toString('base64');
-  await api({ action: 'upload', data, name: 'example', alt: 'Blue square' });
+  await api({
+    action: 'labImport',
+    id: lab.id,
+    revision: 0,
+    extension: 'txt',
+    data: Buffer.from('Synthetic artifact').toString('base64'),
+  });
+  const image = await api({ action: 'upload', data, name: 'example', alt: 'Blue square' });
   cpSync(fixture, snapshot, { recursive: true });
   cpSync(snapshot, restored, { recursive: true });
-  const files = readdirSync(restored, { recursive: true, withFileTypes: true }).filter((d) =>
-    d.isFile(),
-  );
-  for (const f of files) {
-    const relative = join(f.parentPath, f.name).slice(restored.length + 1);
-    assert.equal(sha(join(fixture, relative)), sha(join(restored, relative)));
-  }
+  const manifest = (base) =>
+    readdirSync(base, { recursive: true, withFileTypes: true })
+      .filter((f) => f.isFile())
+      .map((f) => {
+        const path = join(f.parentPath, f.name);
+        return path.slice(base.length + 1) + ' ' + sha(path);
+      })
+      .sort();
+  const files = manifest(fixture);
+  assert.equal(files.length, 6);
+  assert.deepEqual(manifest(snapshot), files);
+  assert.deepEqual(manifest(restored), files);
   const recovered = workspace(restored);
   assert.equal((await recovered({ action: 'open', id: draft.id })).text, draft.text);
   assert.equal((await recovered({ action: 'labList' })).attempts[0].id, lab.id);
   assert.equal((await recovered({ action: 'list' })).journal.length, 1);
+  assert.deepEqual(
+    await recovered({ action: 'image', key: image.key }),
+    await api({ action: 'image', key: image.key }),
+  );
+  const attempt = (await recovered({ action: 'labList' })).attempts[0];
+  assert.equal(attempt.artifacts.length, 1);
+  assert.equal(
+    attempt.artifacts[0].hash,
+    createHash('sha256').update('Synthetic artifact').digest('hex'),
+  );
+  rmSync(join(restored, 'private/studio/media/' + image.key + '.webp'));
+  assert.notDeepEqual(manifest(restored), files, 'Missing image must change the manifest');
   console.log(
     'Recovered ' +
       tracked.length +

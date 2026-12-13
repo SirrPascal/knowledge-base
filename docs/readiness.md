@@ -1,6 +1,6 @@
 # Engineering Hub release review
 
-14 December 2026 · 1.0.0-rc.1 · **Conditionally ready for owner review**. Public deployment remains on hold. See [architecture](architecture.md), [threat model](security.md), [operations and rollback](operations.md) and [publication policy](publication.md).
+14 December 2026 · 1.0.0-rc.2 · **Conditionally ready for owner review**. Public deployment remains on hold. See [architecture](architecture.md), [threat model](security.md), [operations and rollback](operations.md) and [publication policy](publication.md).
 
 ## Release traceability
 
@@ -30,14 +30,28 @@
 
 ## Reproduction and evidence
 
-Run npm ci, npm run verify and npm run rehearse on Node 24. Run npm run preview, then `node scripts/inspect.mjs review / knowledge/python-formatted-strings/ journey/ labs/ tools/ tools/ipv4/ blog/` with three Playwright engines installed. Use an empty string in place of the initial slash if necessary. Studio is tested with disposable workspaces. No real draft content is required for CI. Review the actual test code and repeat the tests independently.
+Run npm ci, npm run verify, npm run test:privacy and npm run rehearse on Node 24. Run npm run preview, then `node scripts/inspect.mjs review '' knowledge/python-formatted-strings/ journey/ labs/ tools/ tools/ipv4/ blog/` with three Playwright engines installed. Studio is tested with disposable workspaces. No real draft content is required for CI. Review the actual test code and repeat the tests independently.
 
-- Local candidate run passed 58 unit and 21 Playwright tests. Astro checked 74 files. Static verification checked 93 pages, 3,001 local links, 68 search entries, metadata, sitemap, RSS and exclusion of three local source drafts. Additional private outlines are isolated outside Astro. Empty content collections can emit expected warnings.
+- Local candidate run passed 59 unit and 22 Playwright tests. Astro completed with no diagnostics. Static verification checked 93 pages, 3,001 local links, 68 search entries, metadata, sitemap, RSS and exclusion of three local source drafts. Additional private outlines are isolated outside Astro. Empty content collections can emit expected warnings.
 - A separate two-article synthetic build below /knowledge-base/ produced 96 pages including linked series entries, an archive, social assets and both RSS entries. All 3,111 internal links passed. The sample files remained outside this repository.
 - Representative Chromium, Firefox and WebKit checks sampled widths 320, 375, 768, 1024 and 1440, including both themes. Automated axe checks cover selected public pages and the switching example. This is not a full WCAG certification.
 - Lighthouse 13.8.0 mobile on the local formatted strings note reported performance 100, accessibility 100, LCP 0.9 s, CLS 0.002 and 166,252 bytes in one run. The local article targets are 90, 2.5 s and 0.1 respectively for performance, LCP and CLS. [Field metrics](https://web.dev/articles/vitals) require real user measurements. No live measurements are available.
-- Git restoration plus a synthetic private snapshot recovered three tracked files and five private files with matching hashes in 108 ms on this Mac. Timings exclude installation or lost-device recovery.
-- Local-only evidence lives in captures/v01 through captures/v06, .git/rc1.log, .git/lighthouse.json and .git/audit.json. Studio captures can contain private information. Never publish the evidence directory wholesale.
+- Git restoration plus a synthetic private snapshot recovered three tracked files and six private files with matching manifests and hashes in 119 ms on this Mac. Timings exclude installation or lost-device recovery.
+- Local-only evidence lives in captures/v01 through captures/v06, captures/review, .git/rc2.log, .git/lighthouse.json and .git/audit.json. Studio captures can contain private information. Never publish the evidence directory wholesale.
+
+## Independent review and follow-up
+
+A separate read-only reviewer conditionally approved candidate 7a8d53b for owner review. It reproduced 58 unit tests, 21 Chrome tests, the subpath build, a synthetic restore and independent sample calculations. Its CI-mode browser attempt lacked the bundled Chromium binary. Installed Chrome worked and [GitHub Actions](https://github.com/SirrPascal/knowledge-base/actions/runs/49168271116) passed on Linux. No independent sign-off on the subsequent fixes or launch is implied.
+
+| Finding | Candidate 2 response | Remaining action |
+| --- | --- | --- |
+| R1 high · destination approval | Exact HTTPS URL and full revision confirmation, reserved-name checks and tree digest added. | Owner must approve actual destination and configure the protected environment. |
+| R2 medium · empty draft coverage in clean CI | Disposable published, draft, private and instructor fixtures. Verified 94 pages, 3,029 links and all 69 Pagefind documents in the fixture build. | Retain fixture coverage on every change. |
+| R3 medium · incomplete conflict export | Shared Markdown serialization preserves pending metadata. Review notes have a separate export. Two-tab browser test passed. | Keep both downloads private. |
+| R4 medium · missing restore files | Original, snapshot and recovered manifests must match. Image and artifact reads are checked, including negative deletion detection. | A separate encrypted backup and full device recovery still need an owner-approved destination. |
+| R5 low · mutable workflow references | All four action versions pinned to the resolved commit IDs. | Review pins during maintenance. |
+
+The prior 0.6 checkout at 8effe8d rebuilt successfully with npm ci and the repository subpath. It passed 93 page and 3,001 link checks. This rehearsal did not change production. The first candidate passed 120 page-width checks across eight public routes in three engines. The remaining deployment and content gates still apply.
 
 ## Owner acceptance
 

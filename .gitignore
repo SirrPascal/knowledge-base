@@ -19,3 +19,5 @@ private/
 *.gns3
 *.tsbuildinfo
 *.pka
+
+*.private.txt

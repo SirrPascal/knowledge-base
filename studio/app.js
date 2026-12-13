@@ -1,6 +1,7 @@
 import { basicSetup, EditorView } from 'codemirror';
 import { markdown } from '@codemirror/lang-markdown';
 import { oneDark } from '@codemirror/theme-one-dark';
+import { edit } from './document.mjs';
 import MarkdownIt from 'markdown-it';
 const $ = (s) => document.querySelector(s),
   main = $('main');
@@ -205,7 +206,7 @@ function compose(doc) {
       options(db.items.map((x) => x.key)) +
       '</datalist><div class="row"><label>Find content by key<input id="relation" list="keys"></label><button id="add">Add related</button></div></details>' +
       '<div class="row"><button class="primary" id="save">Save revision</button><button id="bold">Bold</button><button id="code">Code</button><button id="split">Preview</button><button id="phone">Phone</button><button id="focus">Focus</button><select id="outline" aria-label="Go to heading"></select></div><div class="split"><section id="editor"></section><section id="render"></section></div><small>Private Markdown preview · HTML, external media and MDX execution disabled</small>' +
-      '<details><summary>Advanced source and recovery</summary><p>Save ordinary edits before replacing the source. Imported markup is inert here.</p><textarea id="raw" aria-label="Source"></textarea><div class="row"><button id="replace">Save source as revision</button><button id="download">Download source</button><button id="git">Git history and diff</button></div><pre id="log"></pre><label>Local revision or Git commit<input id="revision" list="history"></label><datalist id="history">' +
+      '<details><summary>Advanced source and recovery</summary><p>Save ordinary edits before replacing the source. Imported markup is inert here.</p><textarea id="raw" aria-label="Source"></textarea><div class="row"><button id="replace">Save source as revision</button><button id="download">Download source</button><button id="download-notes">Download private notes</button><button id="git">Git history and diff</button></div><pre id="log"></pre><label>Local revision or Git commit<input id="revision" list="history"></label><datalist id="history">' +
       options(doc.history) +
       '</datalist><button id="restore">Load into source editor</button></details>' +
       '<details><summary>Insert reviewed image</summary><select id="asset" aria-label="Media">' +
@@ -360,13 +361,17 @@ function compose(doc) {
   click('#replace', () => {
     if (confirm('Replace the working revision with this source?')) return save(true);
   });
-  click('#download', () => {
+  function download(filename, contents) {
     const a = document.createElement('a');
-    a.download = id.split('/')[1];
-    a.href = URL.createObjectURL(new Blob([raw ? $('#raw').value : doc.head + body()]));
+    a.download = filename;
+    a.href = URL.createObjectURL(new Blob([contents]));
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  });
+  }
+  click('#download', () =>
+    download(id.split('/')[1], raw ? $('#raw').value : edit(doc.text, changes, body())),
+  );
+  click('#download-notes', () => download(id.split('/')[1] + '.private.txt', $('#notes').value));
   click('#restore', async () => {
     $('#raw').value = (await api('revision', { id, revision: $('#revision').value })).text;
     $('#raw').oninput();

@@ -1,6 +1,6 @@
 {
   "name": "engineering-hub",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -23,6 +23,7 @@
     "test": "vitest run tests/unit",
     "test:e2e": "playwright test",
     "verify": "npm run check && npm test && npm run build && npm run test:e2e",
+    "test:privacy": "node scripts/privacy.mjs",
     "rehearse": "node scripts/recovery.mjs",
     "scan": "node scripts/scan.mjs",
     "new:note": "node scripts/new.mjs note",

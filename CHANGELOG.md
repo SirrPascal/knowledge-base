@@ -1,5 +1,9 @@
 # Engineering Hub changes
 
+## 1.0.0-rc.2
+
+Addressed the independent review with conflict-safe exports, a separate notes download, a synthetic visibility build, full restore manifests, pinned workflow actions and stricter manual deployment checks. Release decision and remaining approvals are in [readiness](docs/readiness.md).
+
 ## 1.0.0-rc.1
 
 Added staged-file and generated-output checks, recovery rehearsal, Git isolation tests, Nairobi calendar handling and operational documentation. No stable tag or live deployment. See [release evidence](docs/readiness.md).
