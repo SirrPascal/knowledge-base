@@ -48,6 +48,13 @@ describe('Publication boundaries', () => {
   });
 });
 const commands = {
+  course: 'courses',
+  module: 'modules',
+  lesson: 'lessons',
+  exercise: 'exercises',
+  assessment: 'assessments',
+  competency: 'competencies',
+  evidence: 'evidence',
   note: 'knowledge',
   lab: 'labs',
   project: 'projects',

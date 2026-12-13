@@ -1,12 +1,102 @@
 ---
 import Index from '../../layouts/Index.astro';
 import Paths from '../../components/Paths.astro';
-import { catalog } from '../../lib/catalog';
+import EntryList from '../../components/EntryList.astro';
+import { catalog, pathOf } from '../../lib/catalog';
+import { progress } from '../../lib/learning';
+import { url } from '../../lib/urls';
+const library = await catalog(),
+  stats = progress(library.all);
 ---
 
 <Index
   title="Learning journey"
-  description="Study paths and their latest recorded milestones. Each state describes a specific skill or exercise."
+  description="Follow a course from the first concept to a practical check. Each milestone records a specific skill."
 >
-  <Paths library={await catalog()} />
+  <h2>Start a course</h2>
+  {library.of('courses').map((c) => {
+    const items = library.descendants(c.data.key),
+      s = progress(items);
+    const next = items.find((item) => item.collection === 'lessons' && !item.data.complete);
+    return (
+      <section class="course">
+        <div>
+          <a class="course-title" href={url(pathOf(c))}>
+            {c.data.title.split(' · ')[0]} →
+          </a>
+          <p>{c.data.description}</p>
+          {next && (
+            <a class="more" href={url(pathOf(next))}>
+              Next lesson · {next.data.title}
+            </a>
+          )}
+        </div>
+        <div class="meta">
+          {library.children(c.data.key).length} modules
+          <br />
+          {s.available} of {s.total} lessons available
+          <br />
+          {s.lessons} completed
+        </div>
+      </section>
+    );
+  })}
+  <section class="group">
+    <h2>Competency record</h2>
+    <p>
+      {stats.exercises} completed exercises · {stats.demonstrated} skills with verified evidence ·{' '}
+      {stats.independent} demonstrated independently
+    </p>
+    <EntryList entries={library.of('competencies')} compact />
+  </section>
+  <section class="group">
+    <h2>Learning paths</h2>
+    <Paths {library} />
+  </section>
+  <section class="group">
+    <h2>Recent milestones</h2>
+    <EntryList entries={library.of('milestones')} compact />
+  </section>
+  <section class="group">
+    <h2>Related projects</h2>
+    <EntryList
+      entries={library
+        .of('projects')
+        .filter((p) =>
+          library.related(p).some((r) => r.collection === 'journey' || r.collection === 'courses'),
+        )}
+      compact
+    />
+  </section>
 </Index>
+<style>
+  .course {
+    display: grid;
+    grid-template-columns: 1fr 13rem;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.6rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .course-title {
+    font-weight: 650;
+    font-size: 1.2rem;
+    letter-spacing: -0.03em;
+  }
+  h2,
+  p {
+    margin-bottom: 0.85rem;
+  }
+  .course p {
+    margin-top: 0.35rem;
+  }
+  .course .meta {
+    border-left: 2px solid var(--accent);
+    padding-left: 1.2rem;
+  }
+  @media (max-width: 700px) {
+    .course {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

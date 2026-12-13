@@ -3,6 +3,13 @@ import { createInterface } from 'node:readline/promises';
 import { slugify } from '../src/lib/urls.ts';
 
 const folders = {
+  course: 'courses',
+  module: 'modules',
+  lesson: 'lessons',
+  exercise: 'exercises',
+  assessment: 'assessments',
+  competency: 'competencies',
+  evidence: 'evidence',
   note: 'knowledge',
   lab: 'labs',
   report: 'labs',

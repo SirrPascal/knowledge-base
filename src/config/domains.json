@@ -1,0 +1,114 @@
+{
+  "network-engineering": {
+    "description": "Trace traffic from one Ethernet link to routes between networks.",
+    "areas": [
+      "Networking fundamentals",
+      "Ethernet",
+      "Routing and switching",
+      "IPv4 and IPv6",
+      "VLANs",
+      "Spanning Tree Protocol",
+      "Routing protocols",
+      "BGP",
+      "MPLS",
+      "Wireless networking",
+      "Enterprise network design",
+      "Network troubleshooting"
+    ]
+  },
+  "automation": {
+    "description": "Use Python and structured data to describe, test and automate networks.",
+    "areas": [
+      "Python",
+      "Linux and Bash",
+      "Network programming",
+      "Network automation",
+      "Network APIs",
+      "Network programmability",
+      "Configuration management",
+      "Infrastructure as Code",
+      "NetDevOps",
+      "Network testing"
+    ]
+  },
+  "telecommunications": {
+    "description": "Explore signals, transmission media and mobile networks.",
+    "areas": [
+      "Digital communications",
+      "Transmission systems",
+      "Optical communications",
+      "Microwave communications",
+      "Radio communications",
+      "Mobile networks",
+      "LTE",
+      "5G",
+      "Telecommunications protocols"
+    ]
+  },
+  "unified-communications": {
+    "description": "Follow voice and media from session setup to quality measurement.",
+    "areas": [
+      "VoIP",
+      "SIP",
+      "RTP and RTCP",
+      "Session Border Controllers",
+      "Avaya",
+      "Asterisk",
+      "Voice quality",
+      "Unified communications troubleshooting"
+    ]
+  },
+  "cybersecurity": {
+    "description": "Study access control, segmentation and defensive monitoring.",
+    "areas": [
+      "Network security",
+      "Firewalls",
+      "VPNs",
+      "Network Access Control",
+      "IDS and IPS",
+      "Network traffic analysis",
+      "Detection engineering",
+      "Security automation"
+    ]
+  },
+  "observability": {
+    "description": "Connect counters, events and telemetry to reliability questions.",
+    "areas": [
+      "SNMP",
+      "Syslog",
+      "NetFlow and IPFIX",
+      "Streaming telemetry",
+      "Zabbix",
+      "Grafana",
+      "Prometheus",
+      "Loki",
+      "Network reliability engineering"
+    ]
+  },
+  "cloud": {
+    "description": "Compare networking, compute and infrastructure provisioning.",
+    "areas": [
+      "AWS",
+      "Cloud networking",
+      "Hybrid infrastructure",
+      "Virtualization",
+      "Containers",
+      "Kubernetes",
+      "Terraform",
+      "Cloud security"
+    ]
+  },
+  "software": {
+    "description": "Study how programs are structured, tested and maintained.",
+    "areas": [
+      "Programming fundamentals",
+      "Data structures",
+      "Git and version control",
+      "Databases",
+      "APIs",
+      "Software architecture",
+      "Automated testing",
+      "Distributed systems"
+    ]
+  }
+}

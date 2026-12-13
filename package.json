@@ -1,12 +1,19 @@
 {
   "name": "engineering-hub",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": "^24.0.0"
   },
   "scripts": {
+    "new:course": "node scripts/new.mjs course",
+    "new:module": "node scripts/new.mjs module",
+    "new:lesson": "node scripts/new.mjs lesson",
+    "new:exercise": "node scripts/new.mjs exercise",
+    "new:assessment": "node scripts/new.mjs assessment",
+    "new:competency": "node scripts/new.mjs competency",
+    "new:evidence": "node scripts/new.mjs evidence",
     "dev": "astro dev",
     "drafts": "SHOW_DRAFTS=true astro dev --port 4322",
     "build": "npm run scan && astro build && pagefind --site dist && node scripts/verify.mjs",

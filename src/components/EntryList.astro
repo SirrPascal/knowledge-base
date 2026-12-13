@@ -26,7 +26,7 @@ function context(e: Entry) {
     case 'milestones':
       return e.data.state;
     default:
-      return '';
+      return labels[e.collection];
   }
 }
 ---

@@ -1,45 +1,75 @@
 ---
 import Index from '../../../../layouts/Index.astro';
 import { domains, domainPath, catalog, titleCase } from '../../../../lib/catalog';
+import { ancestors, branch } from '../../../../lib/learning';
+import info from '../../../../config/domains.json';
 import { url } from '../../../../lib/urls';
 import EntryList from '../../../../components/EntryList.astro';
 export async function getStaticPaths() {
   const lib = await catalog();
   return Object.keys(domains).flatMap((domain) =>
-    [undefined, ...lib.topics(domain)].map((topic) => ({ params: { domain, topic } })),
+    [undefined, ...lib.branches(domain)].map((topic) => ({ params: { domain, topic } })),
   );
 }
-const { domain, topic } = Astro.params;
-const name = domains[domain!]!;
-const lib = await catalog();
+const domain = Astro.params.domain!,
+  topic = Astro.params.topic ?? '',
+  root = domainPath(domain);
+const name = domains[domain]!,
+  lib = await catalog();
 const notes = lib.notes.filter(
-  (e) => e.data.domain === domain && (!topic || topic === e.data.topic),
+  (n) =>
+    n.data.domain === domain &&
+    (!topic || branch(n.data) === topic || branch(n.data).startsWith(topic + '/')),
 );
+const children = lib.branches(domain).filter((t) => t.split('/').slice(0, -1).join('/') === topic);
 const parents: [string, string][] = [['Knowledge', 'knowledge/']];
-if (topic) parents.push([name, domainPath(domain!)]);
+if (topic) {
+  parents.push([name, root]);
+  for (const s of ancestors(topic).slice(0, -1))
+    parents.push([titleCase(s.split('/').at(-1)!), root + s + '/']);
+}
+const details = info[domain as keyof typeof info];
+const related = [...new Set(notes.flatMap((n) => lib.related(n)))].filter(
+  (e) => e.collection !== 'knowledge',
+);
+const title = topic ? titleCase(topic).replaceAll('/', ' · ') + ' · ' + name : name;
+const description = details?.description ?? 'Study notes in ' + name;
 ---
 
-<Index
-  title={topic ? titleCase(topic) + ' · ' + name : name}
-  {parents}
-  description={
-    notes.length
-      ? 'Study notes and practical examples in ' + name + '.'
-      : 'No notes published in this domain yet.'
-  }
->
+<Index {title} {parents} {description}>
   <div slot="tools" class="chips">
-    {lib.topics(domain!).map((t) => (
-      <a href={url(domainPath(domain!) + t + '/')} aria-current={t === topic ? 'page' : undefined}>
-        {titleCase(t)}
-      </a>
+    {children.map((t) => (
+      <a href={url(root + t + '/')}>{titleCase(t.split('/').at(-1)!)}</a>
     ))}
   </div>
-  {notes.length > 0 ? (
-    <EntryList entries={notes} />
-  ) : (
-    <a class="more" href={url('knowledge/#domains')}>
-      Browse other domains →
-    </a>
+  <div
+    data-pagefind-body={notes.length ? true : undefined}
+    data-pagefind-filter={'section:' + (topic ? 'Topic' : 'Domain')}
+    data-pagefind-meta={'section:' + (topic ? 'Topic' : 'Domain')}
+  >
+    <span class="sr-only" data-pagefind-filter={'domain:' + domain} data-pagefind-meta="title">
+      {title}
+    </span>
+    <p class="meta" data-pagefind-meta="description">
+      {notes.length
+        ? notes.length + ' notes · Recently updated'
+        : 'Planned domain · No published notes yet'}
+    </p>
+    {notes.length > 0 && <EntryList entries={notes} />}
+  </div>
+  {related.length > 0 && (
+    <section class="group">
+      <h2>Learning and practice</h2>
+      <EntryList entries={related} compact mixed />
+    </section>
   )}
+  {!topic && details && (
+    <section class="group">
+      <h2>Study areas</h2>
+      <p>{details.areas.join(' · ')}</p>
+    </section>
+  )}
+  <a class="more" href={url('knowledge/#domains')}>
+    Browse all domains →
+  </a>
 </Index>

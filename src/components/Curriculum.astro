@@ -1,0 +1,141 @@
+---
+import { type Catalog, type Entry, pathOf } from '../lib/catalog';
+import { progress } from '../lib/learning';
+import { url } from '../lib/urls';
+interface Props {
+  library: Catalog;
+  entry: Entry;
+}
+const { library: l, entry: e } = Astro.props;
+const d = e.data,
+  k = e.collection;
+const children = l.children(d.key);
+const stats = progress([e, ...l.descendants(d.key)]);
+const modules = k === 'courses' ? children : [e];
+---
+
+<div class="syllabus">
+  {d.objectives.length > 0 && (
+    <>
+      <h2>Objectives</h2>
+      {d.objectives.map((o) => (
+        <p>{o}</p>
+      ))}
+    </>
+  )}
+  {k === 'courses' || k === 'modules' ? (
+    <>
+      <h2>Curriculum</h2>
+      <p class="meta">
+        {stats.available} of {stats.total} lessons available · {stats.lessons} completed ·{' '}
+        {stats.exercises} exercises completed
+      </p>
+      {modules.map(
+        (m) =>
+          m.collection === 'modules' && (
+            <details open={l.children(m.data.key).length > 0 || k === 'modules'}>
+              <summary>{m.data.title}</summary>
+              {k === 'courses' && (
+                <a class="more" href={url(pathOf(m))}>
+                  Module overview →
+                </a>
+              )}
+              {l.children(m.data.key).map((lesson) => (
+                <a class="row" href={url(pathOf(lesson))}>
+                  {lesson.data.title}
+                  <small>
+                    {'complete' in lesson.data && lesson.data.complete
+                      ? 'Completed'
+                      : 'Open lesson →'}
+                  </small>
+                </a>
+              ))}
+              <div data-pagefind-ignore>
+                {m.data.planned.map((t) => (
+                  <div class="row muted">
+                    {t}
+                    <small>Planned</small>
+                  </div>
+                ))}
+              </div>
+            </details>
+          ),
+      )}
+    </>
+  ) : (
+    children.length > 0 && (
+      <section>
+        <h2>
+          {k === 'journey'
+            ? 'Courses'
+            : k === 'lessons'
+              ? 'Practical exercises'
+              : k === 'competencies'
+                ? 'Evidence'
+                : 'Assessment'}
+        </h2>
+        {children.map((c) => (
+          <a class="row" href={url(pathOf(c))}>
+            {c.data.title}
+            <small>Open →</small>
+          </a>
+        ))}
+      </section>
+    )
+  )}
+  {'deliverables' in d && (
+    <>
+      <h2>Deliverables</h2>
+      {d.deliverables.map((o) => (
+        <p>{o}</p>
+      ))}
+    </>
+  )}
+  {d.criteria.length > 0 && (
+    <>
+      <h2>Completion criteria</h2>
+      {d.criteria.map((t) => (
+        <p>{t}</p>
+      ))}
+    </>
+  )}
+  {k === 'competencies' && <p class="meta">{e.data.state}</p>}
+  {k === 'evidence' && (
+    <p>
+      {e.data.kind} · {e.data.verified ? 'Verified' : 'Unverified'} · {e.data.outcome}
+    </p>
+  )}
+</div>
+<style>
+  .syllabus h2 {
+    font-size: 1.5rem;
+    margin: 1.8rem 0 0.65rem;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  small {
+    white-space: nowrap;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  summary {
+    font-weight: 630;
+    padding: 1rem 0;
+  }
+  details {
+    border-top: 1px solid var(--rule);
+    margin-top: 1rem;
+  }
+  details a {
+    color: var(--accent);
+  }
+  .meta {
+    margin: 1rem 0;
+  }
+</style>

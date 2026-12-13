@@ -9,6 +9,13 @@ function files(name: Section) {
   });
 }
 export const collections = {
+  courses: defineCollection({ loader: files('courses'), schema: schemas.courses }),
+  modules: defineCollection({ loader: files('modules'), schema: schemas.modules }),
+  lessons: defineCollection({ loader: files('lessons'), schema: schemas.lessons }),
+  exercises: defineCollection({ loader: files('exercises'), schema: schemas.exercises }),
+  assessments: defineCollection({ loader: files('assessments'), schema: schemas.assessments }),
+  competencies: defineCollection({ loader: files('competencies'), schema: schemas.competencies }),
+  evidence: defineCollection({ loader: files('evidence'), schema: schemas.evidence }),
   knowledge: defineCollection({ loader: files('knowledge'), schema: schemas.knowledge }),
   journey: defineCollection({ loader: files('journey'), schema: schemas.journey }),
   milestones: defineCollection({ loader: files('milestones'), schema: schemas.milestones }),

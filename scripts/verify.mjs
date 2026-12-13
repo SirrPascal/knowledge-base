@@ -84,6 +84,7 @@ const draftRoutes = [];
 let publishedPosts = 0;
 for (const file of content) {
   const data = parse(readFileSync('src/content/' + file, 'utf8').split(/^---\s*$/m)[1]);
+  if (data.visibility && data.visibility !== 'public') data.draft = true;
   const section = file.split('/')[0],
     route = section + '/' + data.slug + '/';
   assert.equal(anchors.has(route + 'index.html'), !data.draft, route);

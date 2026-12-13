@@ -2,6 +2,10 @@
 import Search from '@lucide/astro/icons/search';
 import X from '@lucide/astro/icons/x';
 import { url } from '../lib/urls';
+import { domains, catalog, titleCase } from '../lib/catalog';
+const topics = [
+  ...new Set((await catalog()).all.flatMap((e) => (e.data.topic ? [e.data.topic] : []))),
+];
 import { labels } from '../lib/catalog';
 ---
 
@@ -22,10 +26,31 @@ import { labels } from '../lib/catalog';
   <div class="filters">
     <select aria-label="Filter by section">
       <option value="">All sections</option>
-      {Object.values(labels).map((label) => (
+      {[...Object.values(labels), 'Domain', 'Topic'].map((label) => (
         <option>{label}</option>
       ))}
     </select>
+    <details>
+      <summary>Filters</summary>
+      <select aria-label="Domain" data-filter="domain">
+        <option value="">All domains</option>
+        {Object.entries(domains).map(([id, name]) => (
+          <option value={id}>{name}</option>
+        ))}
+      </select>
+      <select aria-label="Topic" data-filter="topic">
+        <option value="">All topics</option>
+        {topics.map((id) => (
+          <option value={id}>{titleCase(id)}</option>
+        ))}
+      </select>
+      <select aria-label="Difficulty" data-filter="difficulty">
+        <option value="">All levels</option>
+        {['Introductory', 'Intermediate', 'Advanced'].map((l) => (
+          <option>{l}</option>
+        ))}
+      </select>
+    </details>
     <span role="status"></span>
   </div>
   <div class="results"></div>
@@ -37,8 +62,13 @@ import { labels } from '../lib/catalog';
   const results = dialog.querySelector<HTMLElement>('.results')!,
     status = dialog.querySelector<HTMLElement>('[role=status]')!;
   const base = dialog.dataset.base!;
+  const facets = [...dialog.querySelectorAll<HTMLSelectElement>('select[data-filter]')];
+  const filters = () =>
+    Object.fromEntries(facets.filter((s) => s.value).map((s) => [s.dataset.filter!, s.value]));
+  facets.forEach((s) => (s.onchange = run));
   function open(section = '') {
     filter.value = section;
+    facets.forEach((s) => (s.value = ''));
     dialog.showModal();
     input.focus();
     input.select();
@@ -73,6 +103,7 @@ import { labels } from '../lib/catalog';
     url: string;
     meta: { title: string; section: string; description: string };
     body?: string;
+    filters?: Record<string, string>;
   };
   let preview: Promise<Hit[]> | undefined;
   async function search(q: string, section: string): Promise<Hit[]> {
@@ -81,6 +112,7 @@ import { labels } from '../lib/catalog';
       return (await preview).filter(
         (item) =>
           (!section || item.meta.section === section) &&
+          Object.entries(filters()).every(([key, val]) => item.filters?.[key] === val) &&
           q
             .toLowerCase()
             .split(/\s+/)
@@ -89,7 +121,9 @@ import { labels } from '../lib/catalog';
     }
     const modulePath = base + 'pagefind/pagefind.js';
     const index = await import(/* @vite-ignore */ modulePath);
-    const response = await index.search(q || null, { filters: section ? { section } : {} });
+    const response = await index.search(q || null, {
+      filters: { ...filters(), ...(section ? { section } : {}) },
+    });
     return Promise.all(
       response.results.slice(0, 40).map((r: { data: () => Promise<Hit> }) => r.data()),
     );
@@ -100,7 +134,7 @@ import { labels } from '../lib/catalog';
       q = input.value.trim(),
       section = filter.value;
     results.replaceChildren();
-    if (!q && !section) {
+    if (!q && !section && !Object.keys(filters()).length) {
       status.innerText = 'Type to search or choose a section';
       return;
     }
@@ -135,6 +169,14 @@ import { labels } from '../lib/catalog';
   filter.onchange = run;
 </script>
 <style>
+  details select {
+    display: block;
+    max-width: 100%;
+    margin: 0.5rem 0;
+  }
+  details {
+    max-width: 100%;
+  }
   dialog {
     padding: 0;
     background: var(--surface);

@@ -67,3 +67,5 @@ A milestone uses a learning path's **key** in `path`. Choose one of Not started,
 2. Review the page and follow [the publication checklist](publication.md). Replace the title, summary, example values, template headings and dates as needed. Keep unresolved findings explicit.
 3. Set `draft: false` when ready. The flag controls publication. A future date does not schedule release. Stop the draft server, run `npm run verify` and then `npm run preview`. Check the public route, links, Pagefind search and generated sharing image. For posts also check `/rss.xml`.
 4. Review the intended files with Git, commit only approved material and use the release process. After deployment, inspect the canonical page before using Copy link or Share on LinkedIn. The share action opens LinkedIn's composer. Nothing is posted automatically.
+
+See [Learning and knowledge](releases/v0.2.md) for course authoring, progress, evidence and topic hierarchy.

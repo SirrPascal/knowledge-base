@@ -1,5 +1,6 @@
 ---
 import { type Catalog, type Entry, domains, domainPath, pathOf, titleCase } from '../lib/catalog';
+import { branch, ancestors } from '../lib/learning';
 import { url } from '../lib/urls';
 interface Props {
   library: Catalog;
@@ -25,7 +26,17 @@ const domain = entry.data.domain!;
               ?.filter((n) => n.data.topic === topic)
               .map((note) => (
                 <div>
-                  {note.data.subtopic && <span>{titleCase(note.data.subtopic)}</span>}
+                  {note.data.subtopic && (
+                    <span>
+                      {ancestors(branch(note.data))
+                        .slice(1)
+                        .map((t) => (
+                          <a href={url(domainPath(key) + t + '/')}>
+                            {titleCase(t.split('/').at(-1)!)}
+                          </a>
+                        ))}
+                    </span>
+                  )}
                   <a
                     class="note-link"
                     href={url(pathOf(note))}

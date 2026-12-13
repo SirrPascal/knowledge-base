@@ -1,9 +1,17 @@
+import { ancestors, branch, sequence } from './learning';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { sections, type Section } from './schemas';
 import { validate } from './validation';
 import taxonomy from '../config/taxonomy.json';
 export type Entry = CollectionEntry<Section>;
 export const labels: Record<Section, string> = {
+  courses: 'Courses',
+  modules: 'Modules',
+  lessons: 'Lessons',
+  exercises: 'Exercises',
+  assessments: 'Assessments',
+  competencies: 'Competencies',
+  evidence: 'Evidence',
   knowledge: 'Knowledge',
   journey: 'Learning journey',
   labs: 'Labs',
@@ -38,9 +46,16 @@ async function loadCatalog() {
   const byKey = new Map(all.map((e) => [e.data.key, e]));
   const links = new Map<string, Set<Entry>>(all.map((e) => [e.data.key, new Set<Entry>()]));
   for (const e of all) {
-    const targets = e.data.related.slice();
+    const targets = [
+      ...e.data.related,
+      ...e.data.prerequisites,
+      ...e.data.skills,
+      ...e.data.relations.map((r) => r.target),
+    ];
+    if ('parent' in e.data) targets.push(e.data.parent);
     if (e.collection === 'milestones') targets.push(e.data.path);
     for (const target of targets) {
+      if (!byKey.has(target)) continue;
       links.get(e.data.key)!.add(byKey.get(target)!);
       links.get(target)!.add(e);
     }
@@ -57,7 +72,11 @@ async function loadCatalog() {
       a.data.title.localeCompare(b.data.title),
   );
   const neighbors = new Map<string, (Entry | undefined)[]>();
-  for (const group of [posts, chapters]) {
+  const tree = sequence(all);
+  const lessons = of('courses').map((c) =>
+    tree.descendants(c.data.key).filter((e) => e.collection === 'lessons'),
+  );
+  for (const group of [posts, chapters, ...lessons]) {
     group.forEach((entry, i) => neighbors.set(entry.data.key, [group[i - 1], group[i + 1]]));
   }
   const byDomain = Map.groupBy(chapters, (n) => n.data.domain);
@@ -65,7 +84,11 @@ async function loadCatalog() {
   const topics = (domain: string) => [
     ...new Set((byDomain.get(domain) ?? []).map((n) => n.data.topic)),
   ];
+  const branches = (domain: string) =>
+    [...new Set((byDomain.get(domain) ?? []).flatMap((n) => ancestors(branch(n.data))))].sort();
   return {
+    ...tree,
+    branches,
     all,
     of,
     notes,

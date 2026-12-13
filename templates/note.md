@@ -16,20 +16,33 @@ difficulty: Introductory
 icon: book
 ---
 
-## Concept
 
+## Overview
 
+## Learning objectives
+
+## Fundamental concepts
+
+## Technical terminology
 
 ## How it works
 
+## Architecture
 
+## Implementation
 
-## Worked example
+## Practical examples
 
-Use a synthetic example and verify the outcome.
+## Verification
+
+## Troubleshooting
+
+## Applications
 
 ## Common mistakes
 
+## Key takeaways
 
+## References
 
-## Checks for understanding
+## Related knowledge

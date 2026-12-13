@@ -1,4 +1,6 @@
 ---
+import Curriculum from '../components/Curriculum.astro';
+import { learningKinds, ancestors, branch } from '../lib/learning';
 import Shell from './Shell.astro';
 import Crumbs from '../components/Crumbs.astro';
 import LibraryNav from '../components/LibraryNav.astro';
@@ -32,12 +34,23 @@ const docs = kind === 'knowledge',
   guided = kind === 'labs' || kind === 'projects';
 const label = labels[kind];
 const crumbs: [string, string?][] = [
-  kind === 'milestones' ? ['Learning journey', 'journey/'] : [label, kind + '/'],
+  learningKinds.includes(kind) || kind === 'milestones'
+    ? ['Learning journey', 'journey/']
+    : [label, kind + '/'],
 ];
+let item: Entry | undefined = entry;
+const lineage: Entry[] = [];
+while (item && 'parent' in item.data) {
+  item = library.byKey.get(item.data.parent);
+  if (item) lineage.unshift(item);
+}
+for (const a of lineage) crumbs.push([a.data.title, pathOf(a)]);
 if (docs)
   crumbs.push(
     [domains[d.domain]!, domainPath(d.domain)],
-    [titleCase(d.topic), domainPath(d.domain) + d.topic + '/'],
+    ...ancestors(branch(d)).map(
+      (t) => [titleCase(t.split('/').at(-1)!), domainPath(d.domain) + t + '/'] as [string, string],
+    ),
   );
 if (entry.collection === 'milestones') {
   const path = library.byKey.get(entry.data.path)!;
@@ -47,7 +60,13 @@ crumbs.push([d.title]);
 const adjacent = library.neighbors.get(d.key) ?? [];
 const related = library
   .related(entry)
-  .filter((e) => kind !== 'journey' || e.collection !== 'milestones');
+  .filter(
+    (e) =>
+      (kind !== 'journey' || e.collection !== 'milestones') &&
+      !library.children(d.key).includes(e) &&
+      !lineage.includes(e) &&
+      !d.prerequisites.includes(e.data.key),
+  );
 const steps = library.milestones(d.key);
 const minutes = Math.max(1, Math.ceil((entry.body ?? '').split(/\s+/).length / 210));
 const toc = headings.some((h) => h.depth === 2);
@@ -83,6 +102,9 @@ const cover =
         </details>
       )}
       <article data-pagefind-body={d.draft ? undefined : true}>
+        {d.domain && <span data-pagefind-filter={'domain:' + d.domain} />}
+        {d.topic && <span data-pagefind-filter={'topic:' + d.topic} />}
+        {d.difficulty && <span data-pagefind-filter={'difficulty:' + d.difficulty} />}
         <header>
           {d.draft && <strong class="flag">Draft · Private preview</strong>}
           <div
@@ -135,9 +157,16 @@ const cover =
           </dl>
         )}
         {kind === 'milestones' && <p class="flag">{d.state}</p>}
+        {d.prerequisites.length > 0 && (
+          <section class="end">
+            <h2>Prerequisites</h2>
+            <EntryList entries={d.prerequisites.map((id) => library.byKey.get(id)!)} compact />
+          </section>
+        )}
         <div class="prose">
           <slot />
         </div>
+        <Curriculum {entry} {library} />
         {kind === 'journey' && (
           <section class="end">
             <h2>Milestones</h2>

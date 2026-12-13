@@ -1,0 +1,5 @@
+# v0.2 audit and decisions
+
+The pre-change run from the current root produced 49 pages, 21 search documents, 13 unit tests and 12 browser tests. The public checkout passed the same tests without the three local draft sources. Captures are under captures/v01. The article measure, switch drawing and color system already work. The journey is a flat list with no lesson entry point. Empty domain pages lack orientation. Relationships do not distinguish prerequisites, and search offers one filter.
+
+Keep reference notes independent from learning sequences, following [Diátaxis](https://diataxis.fr/). Add typed links and derive [backlinks](https://help.obsidian.md/plugins/backlinks) after visibility checks. Use ordered parent keys for teaching paths, with planned topics as non-indexed labels. Separate explicit skill states from activities as in [Moodle competencies](https://docs.moodle.org/en/Competencies). Group topics by slash-delimited paths so a reader can move up any number of levels. Preserve note URLs when regrouping. Reuse native disclosures and [Pagefind filters](https://pagefind.app/docs/filtering/) rather than shipping a new application shell.
