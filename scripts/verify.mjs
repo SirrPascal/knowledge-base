@@ -1,3 +1,4 @@
+import { inspectOutput } from './boundaries.mjs';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from 'cheerio';
@@ -9,6 +10,7 @@ import assert from 'node:assert/strict';
 const site = new URL(process.env.SITE_URL || 'http://localhost:4321/');
 if (!site.pathname.endsWith('/')) site.pathname += '/';
 const read = (file) => readFileSync(join('dist', file), 'utf8');
+inspectOutput('dist');
 const files = readdirSync('dist', { recursive: true });
 const html = files.filter((f) => f.endsWith('.html'));
 const anchors = new Map(),

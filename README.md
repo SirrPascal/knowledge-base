@@ -29,6 +29,7 @@ Open [the draft library](http://localhost:4322/knowledge/) and edit the generate
 | `npm run build` | Scan, render, index with Pagefind and check output, links, RSS and metadata |
 | `npm run preview` | Serve the last build locally at [localhost:4321](http://localhost:4321/) |
 | `npm run test:e2e` | Run Playwright against an existing build on a separate local port |
+| `npm run rehearse` | Restore representative Git files and a disposable private workspace and verify hashes |
 | `npm run verify` | Type check, unit tests, full production build and browser suite |
 
 Install Chromium once with `npx playwright install chromium`. On a Mac with Google Chrome installed, the tests use that browser. Stop the running development server before switching preview modes. Use Ctrl+C for foreground servers or `npx astro dev stop` and `npx astro preview stop` for background servers.
@@ -48,6 +49,8 @@ SITE_URL=https://example.invalid/knowledge-base/ npm run verify
 Rebuild with the actual address before publishing. Only `dist/` is deployable. Keep the source repository private if it contains unpublished writing. The GitHub Actions workflow checks pushes and pull requests. After approving a repository and address, select GitHub Actions for Pages, set the repository variable `SITE_URL`, then manually run the workflow on `main` with **deploy** checked. Normal pushes do not deploy. Review the [release procedure](docs/publication.md).
 
 ## Project map
+
+Start with [release readiness](docs/readiness.md) and the [operations guide](docs/operations.md) before any rollout.
 
 - [Phase 1 results and local screenshots](docs/implementation.md)
 - [Product requirements and roadmap](docs/product.md)

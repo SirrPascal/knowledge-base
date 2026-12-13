@@ -9,12 +9,14 @@ type Article = {
     updated: Date;
   };
 };
-export function validatePublication(posts: Article[]) {
+export function validatePublication(posts: Article[], now = new Date()) {
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Nairobi' }).format(now);
   const order = new Set<string>();
   for (const { data: d } of posts) {
     if (d.draft || (d.visibility && d.visibility !== 'public')) continue;
     if (!d.approved) throw Error('Article needs explicit editorial approval');
-    if (d.published.getTime() > Date.now()) throw Error('Future article must remain a draft');
+    if (d.published.toISOString().slice(0, 10) > today)
+      throw Error('Future article must remain a draft');
     if (Boolean(d.series) !== Boolean(d.part)) throw Error('Set both series and position');
     if (d.series) {
       const id = d.series + ':' + d.part;

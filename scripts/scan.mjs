@@ -1,3 +1,4 @@
+import { inspectIndex, restricted } from './boundaries.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, lstatSync } from 'node:fs';
 const patterns = [
@@ -7,6 +8,7 @@ const patterns = [
   /\b(?:password|passwd|api[_-]?key|token|client[_-]?secret)\s*[:=]\s*["']?[^\s"'{}$]{8,}/i,
   /https?:\/\/[^\s/@]+:[^\s/@]+@/,
 ];
+console.log('Inspected ' + inspectIndex(patterns) + ' Git index entries.');
 const paths = execFileSync(
   'git',
   ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
@@ -16,6 +18,10 @@ const paths = execFileSync(
   .filter(Boolean);
 const issues = new Set();
 for (const path of paths) {
+  if (restricted.test(path) || lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()) {
+    issues.add(path);
+    continue;
+  }
   if (!existsSync(path) || path === 'package-lock.json' || lstatSync(path).isDirectory()) continue;
   if (/(^|\/)(?:_?private\/|\.env(?!\.example)|.*\.(?:key|pem|p12|pcap\w*))/.test(path))
     issues.add(path);

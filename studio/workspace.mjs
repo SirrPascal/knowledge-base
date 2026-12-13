@@ -386,7 +386,12 @@ export function workspace(root) {
           : d.text;
       review(id, text, true);
       check(open(id).version === d.version, 'Source changed');
-      if (read(file)) store(d, read(file));
+      if (read(file))
+        put('history/' + id + '/' + Date.now() + '-' + randomUUID() + '.json', {
+          text: read(file),
+          state: 'Prior source',
+          notes: '',
+        });
       write(file, text);
       return store({ ...d, base: hash(text) }, text, 'Prepared');
     }

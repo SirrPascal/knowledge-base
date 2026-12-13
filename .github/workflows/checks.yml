@@ -27,6 +27,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run verify
+      - run: npm run rehearse
       - name: Confirm release URL
         if: inputs.deploy && github.ref == 'refs/heads/main'
         run: node -e "if (new URL(process.env.SITE_URL).protocol !== 'https:') throw Error('Set SITE_URL to an HTTPS address')"

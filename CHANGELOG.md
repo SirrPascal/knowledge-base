@@ -1,5 +1,9 @@
 # Engineering Hub changes
 
+## 1.0.0-rc.1
+
+Added staged-file and generated-output checks, recovery rehearsal, Git isolation tests, Nairobi calendar handling and operational documentation. No stable tag or live deployment. See [release evidence](docs/readiness.md).
+
 ## 0.6.0
 
 Added a configurable publication, series, archives, article formats, manual sharing preparation and a private editorial calendar. See [release guide](docs/releases/v0.6.md).

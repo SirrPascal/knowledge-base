@@ -71,3 +71,34 @@ it('deduplicates raster imports and records private notes', async () => {
   expect(records.media).toHaveLength(1);
   expect(records.journal).toHaveLength(1);
 });
+it('commits only approved Markdown and preserves unrelated staged changes', async () => {
+  const { root, api } = fixture();
+  const { execFileSync } = await import('node:child_process');
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  git('init', '--quiet', '-b', 'main');
+  git('config', 'user.name', 'Fixture');
+  git('config', 'user.email', 'test@example.invalid');
+  writeFileSync(join(root, 'other.txt'), 'initial');
+  git('add', 'other.txt');
+  git('commit', '-qm', 'Fixture');
+  writeFileSync(join(root, 'other.txt'), 'unrelated');
+  git('add', 'other.txt');
+  let d = await api({
+    action: 'new',
+    kind: 'post',
+    title: 'Example post',
+    format: 'Research article',
+  });
+  const request = (action, opts = {}) => api({ action, id: d.id, version: d.version, ...opts });
+  d = await request('save', {
+    body: 'A reviewed fixture.',
+    changes: { description: 'Example description' },
+  });
+  d = await request('review');
+  d = await request('prepare', { checks: checklist, approve: true });
+  await expect(request('stage')).rejects.toThrow();
+  await request('stage', { approve: true });
+  await request('commit', { approve: true });
+  expect(git('diff', '--cached', '--name-only').trim()).toBe('other.txt');
+  expect(git('show', 'HEAD:src/content/' + d.id)).toContain('approved: true');
+});

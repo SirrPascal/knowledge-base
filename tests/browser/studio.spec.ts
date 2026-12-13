@@ -44,3 +44,8 @@ test('record an assisted lab attempt and revisit feedback', async ({ page }) => 
   await expect(page.getByText(/Output matches/).first()).toBeVisible();
   await expect(page.locator('#assisted')).toBeDisabled();
 });
+test('workspace rejects a mismatched host and does not serve source files', async ({ request }) => {
+  for (const path of ['/.env', '/private/studio/', '/studio/server.mjs'])
+    expect((await request.get(site + path)).status()).toBe(403);
+  expect((await request.get(site, { headers: { Host: 'other.invalid' } })).status()).toBe(403);
+});

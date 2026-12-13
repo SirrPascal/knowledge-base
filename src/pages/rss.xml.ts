@@ -12,7 +12,7 @@ export const GET: APIRoute = async ({ site }) => {
     items: posts.map((e) => ({
       title: e.data.title,
       description: e.data.description,
-      pubDate: e.data.published,
+      pubDate: new Date(e.data.published.toISOString().slice(0, 10) + 'T00:00:00+03:00'),
       categories: [e.data.category, ...e.data.tags],
       link: new URL(url(pathOf(e)), site).href,
     })),
