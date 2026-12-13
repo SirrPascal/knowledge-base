@@ -16,9 +16,12 @@ export default defineConfig({
       !process.env.CI && existsSync('/Applications/Google Chrome.app') ? 'chrome' : undefined,
     trace: 'retain-on-failure',
   },
-  webServer: {
-    command: 'npm run preview -- --ignore-lock --host 127.0.0.1 --port 4379',
-    url: baseURL,
-    timeout: 30000,
-  },
+  webServer: [
+    { command: 'node studio/server.mjs --fixture', url: 'http://127.0.0.1:4311' },
+    {
+      command: 'npm run preview -- --ignore-lock --host 127.0.0.1 --port 4379',
+      url: baseURL,
+      timeout: 30000,
+    },
+  ],
 });

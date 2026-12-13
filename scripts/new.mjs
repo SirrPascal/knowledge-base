@@ -1,24 +1,7 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, appendFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
-import { slugify } from '../src/lib/urls.ts';
-
-const folders = {
-  course: 'courses',
-  module: 'modules',
-  lesson: 'lessons',
-  exercise: 'exercises',
-  assessment: 'assessments',
-  competency: 'competencies',
-  evidence: 'evidence',
-  note: 'knowledge',
-  lab: 'labs',
-  report: 'labs',
-  project: 'projects',
-  post: 'blog',
-  path: 'journey',
-  milestone: 'milestones',
-  resource: 'resources',
-};
+import { folders, createDraft } from './templates.mjs';
 const [kind, ...words] = process.argv.slice(2);
 if (!Object.hasOwn(folders, kind))
   throw Error('Choose a content type: ' + Object.keys(folders).join(', '));
@@ -31,14 +14,11 @@ if (!title && process.stdin.isTTY) {
     prompt.close();
   }
 }
-const slug = slugify(title);
-if (!slug) throw Error('Provide a title containing letters or numbers.');
-const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Nairobi' }).format(new Date());
-const folder = 'src/content/' + folders[kind];
-const template = await readFile(new URL('../templates/' + kind + '.md', import.meta.url), 'utf8');
-const vars = { key: kind + '-' + slug, slug, date, title: JSON.stringify(title) };
-const text = template.replace(/{{(\w+)}}/g, (_, key) => vars[key]);
-const file = folder + '/' + slug + '.md';
-await mkdir(folder, { recursive: true });
+
+const { id, text } = createDraft(kind, title);
+const file = 'src/content/' + id;
+await mkdir('src/content/' + folders[kind], { recursive: true });
+if (existsSync('.git/info') && !existsSync(file))
+  await appendFile('.git/info/exclude', '\n/' + file + '\n');
 await writeFile(file, text, { flag: 'wx' });
 console.log('Created draft ' + file + '\nReview the metadata and body, then run npm run drafts.');

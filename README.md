@@ -4,6 +4,8 @@ A static engineering portfolio, knowledge library, learning journal and publicat
 
 ## Start writing
 
+Run `npm run studio` after `npm ci` for the [local authoring Studio](docs/releases/v0.3.md). Drafts and journal entries stay on this Mac. [Release history](CHANGELOG.md) includes learning, authoring and operating guides.
+
 Use Node 24 and npm. From this directory, run `npm ci` on a fresh checkout. Then try a note.
 
 ```sh
@@ -13,7 +15,7 @@ npm run drafts
 
 Open [the draft library](http://localhost:4322/knowledge/) and edit the generated file in `src/content/knowledge/`. Save to reload. The [author guide](docs/authoring.md) explains the fields, relationships and other commands. Use [the publication checklist](docs/publication.md) before changing `draft` to `false`.
 
-**This source repository is public.** The draft flag filters the site build only. Keep unpublished files out of commits. For local drafts, add their repository-relative paths to `.git/info/exclude` and remove those entries when approved for publication. Review staged files with `git diff --cached` before committing.
+**This source repository is public.** The draft flag filters the site build only. Keep unpublished files out of commits. The CLI adds new draft paths in ordinary Git checkouts. For other local drafts, add their repository-relative paths to `.git/info/exclude` and remove those entries when approved for publication. Review staged files with `git diff --cached` before committing.
 
 ## Run and verify
 

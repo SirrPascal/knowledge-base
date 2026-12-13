@@ -24,6 +24,7 @@ for (const engine of [chromium, firefox, webkit]) {
         const address = route.startsWith('http://') ? route : 'http://localhost:4321/' + route;
         const response = await page.goto(address + '?screen=' + width);
         assert.equal(response.status(), 200, address);
+        if (address.includes('127.0.0.1:4310')) await page.waitForSelector('#rows');
         await page.evaluate(() => document.fonts.ready);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - innerWidth,

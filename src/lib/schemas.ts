@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
-import { relationTypes } from './learning';
-import taxonomy from '../config/taxonomy.json';
+import { relationTypes } from './learning.ts';
+import taxonomy from '../config/taxonomy.json' with { type: 'json' };
 const text = z.string().trim().min(1);
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const external = z.url({ protocol: /^https?$/ });

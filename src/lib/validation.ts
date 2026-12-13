@@ -1,4 +1,4 @@
-import { parentKinds } from './learning';
+import { parentKinds } from './learning.ts';
 interface RecordEntry {
   collection: string;
   data: {

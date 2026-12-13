@@ -12,6 +12,21 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [mdx(), sitemap()],
   output: 'static',
+  vite: {
+    server: {
+      fs: {
+        deny: [
+          '.env',
+          '.env.*',
+          '*.{crt,pem,key}',
+          '**/.git/**',
+          '**/private/**',
+          '**/_private/**',
+          '**/studio/**',
+        ],
+      },
+    },
+  },
   devToolbar: { enabled: false },
   markdown: {
     processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
