@@ -24,7 +24,11 @@ for (const engine of [chromium, firefox, webkit]) {
         const address = route.startsWith('http://') ? route : 'http://localhost:4321/' + route;
         const response = await page.goto(address + '?screen=' + width);
         assert.equal(response.status(), 200, address);
-        if (address.includes('127.0.0.1:4310')) await page.waitForSelector('#rows');
+        if (address.includes('127.0.0.1:4310')) {
+ await page.waitForSelector('#rows')
+ if(version==='v04'){await page.click('#labs'); await page.waitForSelector('#lab')}
+ if(version==='v06'){await page.click('#editorial'); await page.waitForSelector('#ideas')}
+}
         await page.evaluate(() => document.fonts.ready);
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - innerWidth,

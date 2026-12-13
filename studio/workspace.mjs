@@ -8,6 +8,7 @@ import {
   writeFileSync,
   unlinkSync,
 } from 'node:fs';
+import { labs } from './labs.mjs';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -211,7 +212,9 @@ export function workspace(root) {
     list(local + 'journal')
       .filter((n) => /^[a-f0-9-]+\.json$/.test(n))
       .map((n) => json('journal/' + n));
+  const laboratory = labs({ json, put, list, path, write, local });
   return async (q) => {
+    if (q.action?.startsWith('lab')) return laboratory(q);
     const { action, id } = q;
     if (action === 'list') {
       const items = ids().map((id) => {

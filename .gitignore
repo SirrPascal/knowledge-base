@@ -18,3 +18,4 @@ private/
 *.pkt
 *.gns3
 *.tsbuildinfo
+*.pka

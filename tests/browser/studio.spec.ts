@@ -32,3 +32,15 @@ test('write and recover a private lab using Studio', async ({ page }) => {
   await page.locator('#review').click();
   await expect(page.locator('#state')).toHaveText('In review');
 });
+test('record an assisted lab attempt and revisit feedback', async ({ page }) => {
+  await page.goto(site);
+  await expect(page.locator('#rows')).toBeVisible();
+  await page.locator('#labs').click();
+  await page.locator('#lab').selectOption('loss');
+  await page.locator('#newAttempt').click();
+  await page.locator('#lab-output').fill('2');
+  await page.locator('#assisted').check();
+  await page.locator('#recordAttempt').click();
+  await expect(page.getByText(/Output matches/).first()).toBeVisible();
+  await expect(page.locator('#assisted')).toBeDisabled();
+});

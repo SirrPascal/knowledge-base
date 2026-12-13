@@ -51,6 +51,19 @@ const groups = [...new Set(entries.map(group))];
     )}
     {groups.length > 1 && groups.map((g) => <a href={'#' + slugify(g)}>{g}</a>)}
   </div>
+  {section === 'labs' && (
+    <details class="empty">
+      <summary>How to document a lab</summary>
+      <p>
+        Start with the scenario and record the software version, inputs and expected outcome. Save a
+        separate attempt. Compare observed behaviour with the plan and repeat the checks after
+        reopening. Keep raw configurations and diagnostic records private.
+      </p>
+      <a class="text-link" href={url('exercises/trace-fault-practice/')}>
+        Practise diagnosis
+      </a>
+    </details>
+  )}
   {!entries.length && (
     <div class="empty">
       No articles published yet. In the meantime,{' '}

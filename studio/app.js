@@ -65,7 +65,7 @@ function nav(id, show) {
   click(id, async () => {
     if (running || (dirty && !confirm('Discard unsaved edits?'))) return;
     db = await api('list');
-    show();
+    await show();
   });
 }
 function library() {
@@ -488,6 +488,8 @@ function media() {
     $('#media').click();
   });
 }
+import { labUI } from './lab-ui.js';
+nav('#labs', () => labUI({ api, page, click, esc, $, options, tell, compose }));
 nav('#library', library);
 nav('#create', create);
 nav('#journal', journal);

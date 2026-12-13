@@ -1,5 +1,9 @@
 # Engineering Hub changes
 
+## 0.4.0
+
+Added Lab Centre with private attempts, artifacts, configuration comparisons, controlled simulator adapters and offline output checks. See [release guide](docs/releases/v0.4.md).
+
 ## 0.3.0
 
 Added a loopback editor, local review and revision storage, a study journal, media import and narrowly scoped Git actions. See [release guide](docs/releases/v0.3.md).

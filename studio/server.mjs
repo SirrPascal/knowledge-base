@@ -9,6 +9,7 @@ import { join } from 'node:path';
 const fixture = process.argv.includes('--fixture');
 const root = fixture ? mkdtempSync(join(tmpdir(), 'studio-test-')) : process.cwd();
 if (fixture) {
+  delete process.env.HUB_GNS_URL; delete process.env.HUB_GNS_AUTH;
   cpSync('src/content', join(root, 'src/content'), {
     recursive: true,
     filter: (p) =>
@@ -68,15 +69,13 @@ createServer(async (req, res) => {
     }
     res.end(JSON.stringify(await invoke(JSON.parse(Buffer.concat(chunks).toString()))));
   } catch (e) {
-    res
-      .writeHead(400)
-      .end(
-        JSON.stringify({
-          error:
-            e.code || e.cmd
-              ? 'Local operation failed. Check Git and file permissions.'
-              : e.message.slice(0, 800),
-        }),
-      );
+    res.writeHead(400).end(
+      JSON.stringify({
+        error:
+          e.code || e.cmd
+            ? 'Local operation failed. Check Git and file permissions.'
+            : e.message.slice(0, 800),
+      }),
+    );
   }
 }).listen(port, '127.0.0.1', () => console.log('Engineering Studio · ' + origin));
