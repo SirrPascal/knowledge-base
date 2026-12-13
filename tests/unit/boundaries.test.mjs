@@ -6,6 +6,8 @@ import { join } from 'node:path';
 it('rejects native artifacts, backups and private or unapproved source', () => {
   for (const file of [
     'public/backup.zip',
+    'public/export.md.private.txt',
+    'notes.PRIVATE.TXT',
     'private/doc.md',
     'config/.env.studio',
     'labs/lab.pka',
@@ -22,6 +24,10 @@ it('rejects native artifacts, backups and private or unapproved source', () => {
 it('detects private markers in rendered data', () => {
   const dir = mkdtempSync(join(tmpdir(), 'hub-output-'));
   try {
+    const notes = join(dir, 'export.md.private.txt');
+    writeFileSync(notes, 'Private review');
+    expect(() => inspectOutput(dir)).toThrow(/Restricted/);
+    rmSync(notes);
     writeFileSync(join(dir, 'data.json'), 'STUDIO_PRIVATE_SENTINEL');
     expect(() => inspectOutput(dir)).toThrow(/marker/);
   } finally {

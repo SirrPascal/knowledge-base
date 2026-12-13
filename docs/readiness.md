@@ -41,7 +41,7 @@ Run npm ci, npm run verify, npm run test:privacy and npm run rehearse on Node 24
 
 ## Independent review and follow-up
 
-A separate read-only reviewer conditionally approved candidate 7a8d53b for owner review. It reproduced 58 unit tests, 21 Chrome tests, the subpath build, a synthetic restore and independent sample calculations. Its CI-mode browser attempt lacked the bundled Chromium binary. Installed Chrome worked and [GitHub Actions](https://github.com/SirrPascal/knowledge-base/actions/runs/49168271116) passed on Linux. No independent sign-off on the subsequent fixes or launch is implied.
+A separate read-only reviewer conditionally approved candidate 7a8d53b for owner review. It reproduced 58 unit tests, 21 Chrome tests, the subpath build, a synthetic restore and independent sample calculations. Its CI-mode browser attempt lacked the bundled Chromium binary. Installed Chrome worked and [GitHub Actions](https://github.com/SirrPascal/knowledge-base/actions/runs/49168271116) passed on Linux. The reviewer checked the second candidate diff at 78eed0d and maintained conditional approval. A follow-up concern about local exports in public assets led to the final guard below. Launch remains pending.
 
 | Finding | Candidate 2 response | Remaining action |
 | --- | --- | --- |
@@ -50,6 +50,8 @@ A separate read-only reviewer conditionally approved candidate 7a8d53b for owner
 | R3 medium · incomplete conflict export | Shared Markdown serialization preserves pending metadata. Review notes have a separate export. Two-tab browser test passed. | Keep both downloads private. |
 | R4 medium · missing restore files | Original, snapshot and recovered manifests must match. Image and artifact reads are checked, including negative deletion detection. | A separate encrypted backup and full device recovery still need an owner-approved destination. |
 | R5 low · mutable workflow references | All four action versions pinned to the resolved commit IDs. | Review pins during maintenance. |
+
+R6 · The public asset scan now rejects ignored files, Markdown sources and private review exports. Restricted suffixes also block a force-added note in the index or an export in generated output. No disclosure was observed.
 
 The prior 0.6 checkout at 8effe8d rebuilt successfully with npm ci and the repository subpath. It passed 93 page and 3,001 link checks. This rehearsal did not change production. The first candidate passed 120 page-width checks across eight public routes in three engines. The remaining deployment and content gates still apply.
 

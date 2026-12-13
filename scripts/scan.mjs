@@ -29,10 +29,15 @@ for (const path of paths) {
   if (!bytes.includes(0) && patterns.some((pattern) => pattern.test(bytes.toString())))
     issues.add(path);
 }
+const inspected = new Set(paths);
 for (const file of readdirSync('public', { recursive: true })) {
+  const entry = lstatSync('public/' + file);
   if (
+    restricted.test(file) ||
+    (entry.isFile() && !inspected.has('public/' + file)) ||
+    /\.mdx?$/i.test(file) ||
     /(^|\/)(?:\.|_?private\b|_?drafts?\b)|\.(?:pem|key|pcap\w*|p12)$/i.test(file) ||
-    lstatSync('public/' + file).isSymbolicLink()
+    entry.isSymbolicLink()
   )
     issues.add('public/' + file);
 }

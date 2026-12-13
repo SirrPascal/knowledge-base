@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, lstatSync } from 'node:fs';
 
 export const restricted =
-  /(?:^|\/)(?:_?private|captures|\.env(?!\.example$)[^/]*|_?drafts?|answer[-_]keys?|\.git)(?:\/|$)|\.(?:pem|key|p12|pka|pkt|gns3|pcap\w*|sqlite\w*|env|bak|zip|tar|tgz|gz)$/i;
+  /(?:^|\/)(?:_?private|captures|\.env(?!\.example$)[^/]*|_?drafts?|answer[-_]keys?|\.git)(?:\/|$)|\.(?:private\.txt|pem|key|p12|pka|pkt|gns3|pcap\w*|sqlite\w*|env|bak|zip|tar|tgz|gz)$/i;
 export function approved(path, text) {
   if (restricted.test(path)) return false;
   if (!/^src\/content\/[^/]+\/.*\.mdx?$/i.test(path)) return true;
