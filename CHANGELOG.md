@@ -1,5 +1,9 @@
 # Engineering Hub changes
 
+## 0.5.0
+
+Added 14 browser tools for addressing, switching, routing, IOS-style practice configurations and performance calculations. See [release guide](docs/releases/v0.5.md).
+
 ## 0.4.0
 
 Added Lab Centre with private attempts, artifacts, configuration comparisons, controlled simulator adapters and offline output checks. See [release guide](docs/releases/v0.4.md).

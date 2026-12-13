@@ -1,0 +1,65 @@
+---
+import Index from '../../layouts/Index.astro';
+import { url } from '../../lib/urls';
+import { registry } from '../../tools/registry';
+import Arrow from '@lucide/astro/icons/arrow-up-right';
+const groups = Map.groupBy(registry, (t) => t.group);
+---
+
+<Index
+  title="Engineering Toolbox"
+  description="Calculate a subnet, trace a forwarding decision or draft an isolated lab configuration. Inputs stay in this browser."
+>
+  <div class="chips" slot="tools">
+    {[...groups.keys()].map((k) => (
+      <a href={'#' + k.toLowerCase()}>{k}</a>
+    ))}
+  </div>
+  {[...groups].map(([name, tools]) => (
+    <section id={name.toLowerCase()}>
+      <h2>{name}</h2>
+      <div class="cards">
+        {tools.map((t) => (
+          <a href={url('tools/' + t.slug + '/')}>
+            <Arrow size={19} />
+            <h3>{t.title}</h3>
+            <p>{t.summary}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</Index>
+<style>
+  section {
+    margin: 0 0 3rem;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .cards a {
+    padding: 1.3rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .cards a:hover {
+    border-color: var(--accent);
+  }
+  .cards :global(svg) {
+    float: right;
+    color: var(--accent);
+  }
+  h3 {
+    font: 600 1.03rem/1.4 var(--sans);
+    max-width: 90%;
+  }
+  p {
+    color: var(--copy);
+    font-size: 0.93rem;
+    margin-top: 0.6rem;
+  }
+</style>

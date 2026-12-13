@@ -124,7 +124,7 @@ const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const assert = (ok, message) => {
   if (!ok) throw Error(message);
 };
-const gen = process.argv.includes("--fixture") ? undefined : process.env.HUB_GENERATOR;
+const gen = process.argv.includes('--fixture') ? undefined : process.env.HUB_GENERATOR;
 const app = () => {
   if (process.platform !== 'darwin') return;
   for (const d of readdirSync('/Applications').filter((s) =>

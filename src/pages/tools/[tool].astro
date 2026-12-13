@@ -1,0 +1,216 @@
+---
+import Index from '../../layouts/Index.astro';
+import { registry } from '../../tools/registry';
+import { url } from '../../lib/urls';
+export function getStaticPaths() {
+  return registry.map((tool) => ({ params: { tool: tool.slug }, props: { tool } }));
+}
+interface Props {
+  tool: (typeof registry)[number];
+}
+const { tool: t } = Astro.props;
+const config = t.group === 'Configuration',
+  perf = t.group === 'Performance';
+---
+
+<Index title={t.title} description={t.summary} parents={[['Toolbox', 'tools/']]}>
+  <div data-pagefind-body>
+    <span data-pagefind-filter="section:Tools" data-pagefind-meta="section:Tools" />
+    <span data-pagefind-meta={'title:' + t.title} />
+    <span data-pagefind-meta={'description:' + t.summary} />
+    <div class="desk">
+      <form id="workbench" data-tool={t.slug} autocomplete="off">
+        <h2>{t.group}</h2>
+        {t.fields.map(([k, label, value, items]) => (
+          <label>
+            {label}
+            {items ? (
+              <select name={k}>
+                {items.map((x) => (
+                  <option selected={x === value}>{x}</option>
+                ))}
+              </select>
+            ) : value.includes('\n') ? (
+              <textarea name={k} maxlength="4000" rows="6">{value}</textarea>
+            ) : (
+              <input name={k} maxlength="4000" value={value} />
+            )}
+          </label>
+        ))}
+        <div class="inline">
+          <button class="btn run" type="submit">
+            {config ? 'Generate' : t.group === 'Simulators' ? 'Replay' : 'Calculate'}
+          </button>
+          <button class="btn" type="reset">
+            Reset example
+          </button>
+          {t.slug === 'ethernet' && (
+            <button class="btn" type="button" id="clear">
+              Clear table
+            </button>
+          )}
+        </div>
+        <small>Local only · no device connection</small>
+      </form>
+      <section aria-label="Results">
+        <h2>{config ? 'Command preview' : 'Results'}</h2>
+        <div id="results" aria-live="polite"></div>
+        <div class="inline" id="exports">
+          <button class="btn" id="copy-result">
+            Copy
+          </button>
+          <button class="btn" id="download-result">
+            {config ? 'Save text' : 'Save JSON'}
+          </button>
+        </div>
+        <p id="feedback" role="status"></p>
+      </section>
+    </div>
+    <h2>How it works</h2>
+    <p class="note">{t.note}</p>
+    {config && (
+      <p class="note">
+        Review the platform, existing configuration and management access before trying these
+        commands in a simulator. Saving startup configuration requires an explicit choice.
+      </p>
+    )}
+    <div class="chips">
+      <a href={t.reference}>Technical reference ↗</a>
+      <a
+        href={url(
+          'knowledge/' +
+            (config ? 'cisco-ios-cli' : perf ? 'python-variables' : 'network-troubleshooting') +
+            '/',
+        )}
+      >
+        Study note
+      </a>
+      <a
+        href={url(
+          'lessons/' + (config ? 'read-ios' : perf ? 'typed-interfaces' : 'trace-fault') + '/',
+        )}
+      >
+        Lesson
+      </a>
+      <a
+        href={url(
+          'labs/' +
+            (config ? 'ios-generator' : perf ? 'interface-analyser' : 'basic-routing-switching') +
+            '/',
+        )}
+      >
+        Related lab
+      </a>
+      <a href={url('tools/')}>All tools →</a>
+    </div>
+  </div>
+</Index>
+<script>
+  import { mount } from '../../tools/client';
+  mount();
+</script>
+<style>
+  .desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 1.3rem;
+    margin-bottom: 2.5rem;
+    align-items: start;
+  }
+  form,
+  section {
+    padding: clamp(1rem, 3vw, 1.6rem);
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  label,
+  small {
+    display: block;
+    font-size: var(--sm);
+    font-weight: 500;
+    margin: 1rem 0;
+    color: var(--copy);
+  }
+  input,
+  textarea,
+  select {
+    width: 100%;
+    margin-top: 0.25rem;
+    font: 400 0.93rem/1.6 var(--mono);
+    color: var(--ink);
+    border-radius: var(--small);
+    padding: 0.62rem;
+    border: 1px solid var(--strong);
+    background: var(--canvas);
+  }
+  .run,
+  .run:hover {
+    color: var(--canvas);
+    background: var(--accent);
+  }
+  small {
+    margin-bottom: 0;
+    font-size: 0.8rem;
+  }
+  section {
+    background: var(--blueprint);
+    border-color: var(--hatch);
+  }
+  section :global(dl) {
+    margin: 0 0 1.3rem;
+  }
+  section :global(dt) {
+    font-size: var(--xs);
+    color: var(--copy);
+  }
+  section :global(dd) {
+    margin: 0 0 0.75rem;
+    font: 500 0.95rem/1.6 var(--mono);
+    white-space: pre-line;
+  }
+  section :global(pre) {
+    background: var(--surface);
+    overflow: auto;
+    padding: 1rem;
+    border-radius: var(--small);
+    font: 400 0.86rem/1.75 var(--mono);
+  }
+  section :global(ol) {
+    padding-left: 1.6rem;
+  }
+  section :global(li) {
+    padding: 6px 0;
+    font-size: 0.95rem;
+  }
+  section :global(li::marker) {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  section :global(meter) {
+    display: block;
+    width: 100%;
+  }
+  section :global(strong) {
+    display: block;
+    margin-bottom: 1rem;
+  }
+  #exports[hidden] {
+    display: none;
+  }
+  .note {
+    max-width: 46rem;
+    color: var(--copy);
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 760px) {
+    .desk {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

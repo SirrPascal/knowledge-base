@@ -9,7 +9,8 @@ import { join } from 'node:path';
 const fixture = process.argv.includes('--fixture');
 const root = fixture ? mkdtempSync(join(tmpdir(), 'studio-test-')) : process.cwd();
 if (fixture) {
-  delete process.env.HUB_GNS_URL; delete process.env.HUB_GNS_AUTH;
+  delete process.env.HUB_GNS_URL;
+  delete process.env.HUB_GNS_AUTH;
   cpSync('src/content', join(root, 'src/content'), {
     recursive: true,
     filter: (p) =>

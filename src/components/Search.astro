@@ -26,7 +26,7 @@ import { labels } from '../lib/catalog';
   <div class="filters">
     <select aria-label="Filter by section">
       <option value="">All sections</option>
-      {[...Object.values(labels), 'Domain', 'Topic'].map((label) => (
+      {[...Object.values(labels), 'Domain', 'Topic', 'Tools'].map((label) => (
         <option>{label}</option>
       ))}
     </select>
