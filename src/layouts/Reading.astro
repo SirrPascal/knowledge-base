@@ -1,4 +1,6 @@
 ---
+import { seriesOf } from '../lib/publication';
+import { registry } from '../tools/registry';
 import Curriculum from '../components/Curriculum.astro';
 import { learningKinds, ancestors, branch } from '../lib/learning';
 import Shell from './Shell.astro';
@@ -33,6 +35,15 @@ const docs = kind === 'knowledge',
   blog = kind === 'blog',
   guided = kind === 'labs' || kind === 'projects';
 const label = labels[kind];
+const parts = blog && d.series ? seriesOf(library.posts, d.series) : [];
+const position = parts.findIndex((p) => p.data.key === d.key);
+const tools = blog
+  ? d.tools.map((s) => {
+      const item = registry.find((t) => t.slug === s);
+      if (!item) throw Error('Unknown article tool ' + s);
+      return item;
+    })
+  : [];
 const crumbs: [string, string?][] = [
   learningKinds.includes(kind) || kind === 'milestones'
     ? ['Learning journey', 'journey/']
@@ -112,14 +123,19 @@ const cover =
             data-pagefind-filter={'section:' + label}
             data-pagefind-meta={'section:' + label}
           >
-            {blog ? d.category : docs ? titleCase(d.topic) : label}
+            {blog ? profile.publication + ' · ' + d.category : docs ? titleCase(d.topic) : label}
           </div>
           <h1 data-pagefind-meta="title">{d.title}</h1>
           <p class="lede" data-pagefind-meta="description">
             {d.description}
           </p>
           <div class="meta">
-            {blog && <span>{profile.name}</span>}
+            {blog && (
+              <>
+                <span>{d.format}</span>
+                <a href={url('about/')}>{profile.name}</a>
+              </>
+            )}
             {blog && <time datetime={d.published.toISOString()}>{labelDate(d.published)}</time>}
             {(!blog || +d.updated !== +d.published) && (
               <time datetime={d.updated.toISOString()}>Updated {labelDate(d.updated)}</time>
@@ -129,6 +145,24 @@ const cover =
           </div>
           {d.cover && <img class="cover" src={url(d.cover)} alt="" />}
         </header>
+        {blog && position >= 0 && (
+          <section class="panel">
+            <h2>{d.series}</h2>
+            <p>
+              Part {d.part} · {parts.length} published
+            </p>
+            <nav class="siblings" aria-label="Article series">
+              {[parts[position - 1], parts[position + 1]].map(
+                (p, i) =>
+                  p && (
+                    <a href={url(pathOf(p))}>
+                      {i ? 'Next' : 'Previous'} · {p.data.title}
+                    </a>
+                  ),
+              )}
+            </nav>
+          </section>
+        )}
         {guided && (
           <dl class="panel">
             <div>
@@ -166,6 +200,25 @@ const cover =
         <div class="prose">
           <slot />
         </div>
+        {blog && (
+          <section class="end">
+            <div class="chips">
+              {tools.map((t) => (
+                <a href={url('tools/' + t.slug + '/')}>{t.title}</a>
+              ))}
+              <a href={url('blog/archive/')}>Publication archive</a>
+              <a href={url('rss.xml')}>Subscribe via RSS</a>
+            </div>
+            {d.revisions.length > 0 && (
+              <details>
+                <summary>Revision history</summary>
+                {d.revisions.map((r) => (
+                  <p>{r}</p>
+                ))}
+              </details>
+            )}
+          </section>
+        )}
         <Curriculum {entry} {library} />
         {kind === 'journey' && (
           <section class="end">

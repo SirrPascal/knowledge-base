@@ -1,3 +1,4 @@
+import { validatePublication } from './publication.ts';
 import { parentKinds } from './learning.ts';
 interface RecordEntry {
   collection: string;
@@ -21,6 +22,7 @@ interface RecordEntry {
 }
 export function validate<T extends RecordEntry>(entries: T[], showDrafts = false) {
   const exposed = (e: T) => !e.data.draft && (e.data.visibility ?? 'public') === 'public';
+  validatePublication(entries.filter((e) => e.collection === 'blog'));
   const positions = new Set<string>();
   const keys = new Map<string, T>(),
     routes = new Set<string>();
@@ -34,7 +36,12 @@ export function validate<T extends RecordEntry>(entries: T[], showDrafts = false
     )
       throw Error('Replace template placeholders on ' + key);
     if (keys.has(key)) throw Error('Duplicate key ' + key);
-    if (routes.has(route) || route === 'knowledge/domains' || route === 'knowledge/topics')
+    if (
+      routes.has(route) ||
+      route === 'knowledge/domains' ||
+      route === 'knowledge/topics' ||
+      route === 'blog/archive'
+    )
       throw Error('Duplicate or reserved slug ' + route);
     if (updated < published) throw Error('Update before publication on ' + key);
     keys.set(key, entry);

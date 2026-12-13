@@ -198,7 +198,7 @@ function compose(doc) {
       esc(id) +
       '</small><b id="state"></b><span id="count"></span></div><details><summary>Metadata and relationships</summary><div class="grid" id="fields">' +
       Object.entries(doc.fields)
-        .filter(([k]) => !['key', 'draft'].includes(k))
+        .filter(([k]) => !['key', 'draft', 'approved'].includes(k))
         .map(([k, t]) => field(k, t, doc.data[k]))
         .join('') +
       '</div><datalist id="keys">' +
@@ -490,6 +490,8 @@ function media() {
 }
 import { labUI } from './lab-ui.js';
 nav('#labs', () => labUI({ api, page, click, esc, $, options, tell, compose }));
+import { editorial } from './editorial.js';
+nav('#editorial', () => editorial({ db, api, page, $, options, click, esc, compose, tell }));
 nav('#library', library);
 nav('#create', create);
 nav('#journal', journal);

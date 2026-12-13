@@ -8,6 +8,8 @@ import {
   writeFileSync,
   unlinkSync,
 } from 'node:fs';
+import formats from '../src/config/formats.json' with { type: 'json' };
+import { z } from 'astro/zod';
 import { labs } from './labs.mjs';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -232,8 +234,31 @@ export function workspace(root) {
         checklist,
         media: media(),
         journal: journals(),
+        editorial: list(local + 'editorial')
+          .filter((n) => /^[a-f0-9-]+\.json$/.test(n))
+          .map((n) => json('editorial/' + n)),
         status: existsSync(join(root, '.git')) ? git('status', '--short', '--', 'src/content') : '',
       };
+    }
+    if (action === 'event') {
+      const item = z
+        .object({
+          date: z.iso.date(),
+          article: z.string(),
+          kind: z.enum([
+            'Idea',
+            'Research',
+            'Review date',
+            'Target date',
+            'Changes requested',
+            'Distribution',
+            'Archived',
+          ]),
+          notes: z.string().trim().min(1),
+        })
+        .parse(q);
+      put('editorial/' + randomUUID() + '.json', item);
+      return item;
     }
     if (action === 'journal') {
       check(q.entry?.date && q.entry?.notes?.trim(), 'Enter a date and notes');
@@ -281,6 +306,16 @@ export function workspace(root) {
         q.kind === 'note'
           ? { domain: q.domain || 'network-engineering', topic: q.topic || 'fundamentals' }
           : {};
+      if (q.kind === 'post' && q.format) {
+        check(Object.hasOwn(formats, q.format), 'Unsupported format');
+        changes.format = q.format;
+        if (q.series) {
+          changes.series = q.series;
+          changes.part = Number(q.part);
+        }
+        q.body ??=
+          '\n' + [...formats[q.format], 'References'].map((s) => '## ' + s + '\n').join('\n');
+      }
       const text = edit(created.text, changes, q.body);
       record(created.id, text);
       return store(d, text, 'Draft', q.attribution ?? '');
@@ -344,7 +379,11 @@ export function workspace(root) {
           checklist.every((k) => q.checks?.includes(k)),
         'Review and approve all items first',
       );
-      const text = split(d.text).data.draft ? edit(d.text, { draft: false }) : d.text;
+      const text = id.startsWith('blog/')
+        ? edit(d.text, { draft: false, approved: true })
+        : split(d.text).data.draft
+          ? edit(d.text, { draft: false })
+          : d.text;
       review(id, text, true);
       check(open(id).version === d.version, 'Source changed');
       if (read(file)) store(d, read(file));

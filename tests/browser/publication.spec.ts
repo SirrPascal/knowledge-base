@@ -1,0 +1,21 @@
+import { test, expect } from '@playwright/test';
+test('publication, archive, RSS and editorial workspace remain separate', async ({ page }) => {
+  await page.goto('blog/');
+  await expect(page.locator('h1')).toContainText('Beyond the Packet');
+  await page.getByRole('link', { name: 'Archive and series' }).click();
+  await expect(page.locator('h1')).toHaveText('Publication archive');
+  await page.goto('http://127.0.0.1:4311');
+  await expect(page.locator('#rows')).toBeVisible();
+  await page.locator('#editorial').click();
+  await page.locator('#headline').fill('Synthetic test article');
+  await page.locator('#format').selectOption('Research article');
+  await page.locator('#draft').click();
+  await expect(page.locator('#render')).toContainText('Research question');
+  await page.locator('#editorial').click();
+  await page.locator('#when').fill('2026-12-14');
+  await page.locator('#memo').fill('Synthetic research task');
+  await page.locator('#logEvent').click();
+  await expect(page.getByText('Synthetic research task')).toBeVisible();
+  await page.locator('#previewPost').click();
+  await expect(page.locator('#caption')).toHaveValue(/Synthetic test article/);
+});

@@ -1,0 +1,128 @@
+---
+import Index from '../../layouts/Index.astro';
+import { catalog, pathOf } from '../../lib/catalog';
+import { labelDate, url } from '../../lib/urls';
+import { seriesOf } from '../../lib/publication';
+import profile from '../../config/profile.json';
+const posts = (await catalog()).posts.filter((p) => !p.data.draft);
+const years = Map.groupBy(posts, (p) => p.data.published.getUTCFullYear());
+const series = [...new Set(posts.flatMap((p) => (p.data.series ? [p.data.series] : [])))];
+---
+
+<Index
+  title="Publication archive"
+  description={
+    'Browse published articles from ' + profile.publication + ' by year, topic and series.'
+  }
+  parents={[[profile.publication, 'blog/']]}
+>
+  {posts.length > 0 ? (
+    <div>
+      <div class="inline filters">
+        <input
+          type="search"
+          aria-label="Search published writing"
+          placeholder="Search titles and tags"
+        />
+        {(['category', 'format', 'series'] as const).map((k) => (
+          <select aria-label={k} data-column={k}>
+            <option value="">Any {k}</option>
+            {[...new Set(posts.map((p) => p.data[k]).filter(Boolean))].map((v) => (
+              <option>{v}</option>
+            ))}
+          </select>
+        ))}
+      </div>
+      <p id="matches" class="meta" role="status"></p>
+      {[...years].map(([year, items]) => (
+        <section>
+          <h2>{year}</h2>
+          {items.map(({ data: d }) => (
+            <a
+              class="row"
+              href={url('blog/' + d.slug + '/')}
+              data-category={d.category}
+              data-format={d.format}
+              data-series={d.series}
+              data-tags={d.tags.join(' ')}
+            >
+              <span class="meta">
+                {labelDate(d.published)} · {d.format}
+              </span>
+              <h3>{d.title}</h3>
+              <p>{d.description}</p>
+            </a>
+          ))}
+        </section>
+      ))}
+      {series.map((s) => (
+        <section>
+          <h2>{s}</h2>
+          <ol>
+            {seriesOf(posts, s).map((p) => (
+              <li>
+                <a class="text-link" href={url(pathOf(p))}>
+                  {p.data.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  ) : (
+    <p class="empty">
+      No articles published yet.{' '}
+      <a class="text-link" href={url('rss.xml')}>
+        Follow the feed
+      </a>{' '}
+      for the first issue.
+    </p>
+  )}
+</Index>
+<script>
+  const input = document.querySelector<HTMLInputElement>('.filters input');
+  if (input) {
+    const selectors = [...document.querySelectorAll<HTMLSelectElement>('.filters select')];
+    function update() {
+      let count = 0;
+      for (const row of document.querySelectorAll<HTMLElement>('.row')) {
+        row.hidden = !(
+          (row.textContent + ' ' + row.dataset.tags)
+            .toLowerCase()
+            .includes(input!.value.toLowerCase()) &&
+          selectors.every((s) => !s.value || row.dataset[s.dataset.column!] === s.value)
+        );
+        if (!row.hidden) count++;
+      }
+      document.querySelector('#matches')!.textContent = count + ' matching articles';
+    }
+    input.oninput = update;
+    selectors.forEach((s) => (s.onchange = update));
+    update();
+  }
+</script>
+<style>
+  .filters {
+    margin-bottom: 1rem;
+  }
+  .filters :is(input, select) {
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--strong);
+    padding: 0.65rem;
+    max-width: 100%;
+    border-radius: var(--small);
+  }
+  section {
+    margin-top: 2rem;
+  }
+  .row:not([hidden]) {
+    display: block;
+    padding: 1.3rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 {
+    margin: 0.4rem 0;
+  }
+</style>

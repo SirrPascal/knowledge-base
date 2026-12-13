@@ -1,3 +1,4 @@
+import formats from '../config/formats.json' with { type: 'json' };
 import { z } from 'astro/zod';
 import { relationTypes } from './learning.ts';
 import taxonomy from '../config/taxonomy.json' with { type: 'json' };
@@ -97,7 +98,15 @@ export const schemas = {
     featured: z.boolean().default(false),
     source: external.optional(),
   }),
-  blog: base.extend({ category: z.enum(taxonomy.blogCategories) }),
+  blog: base.extend({
+    category: z.enum(taxonomy.blogCategories),
+    format: z.enum(Object.keys(formats)).default('Engineering note'),
+    series: text.optional(),
+    part: z.number().int().positive().optional(),
+    approved: z.boolean().default(false),
+    tools: z.array(slug).default([]),
+    revisions: z.array(text).default([]),
+  }),
   resources: base.extend({ format: z.enum(taxonomy.resources), source: external }),
 };
 export type Section = keyof typeof schemas;

@@ -1,4 +1,5 @@
 ---
+import profile from '../../config/profile.json';
 import Index from '../../layouts/Index.astro';
 import { catalog } from '../../lib/catalog';
 import EntryList from '../../components/EntryList.astro';
@@ -29,8 +30,10 @@ const [title, description] = (
       'Documentation, standards and tools for studying network engineering.',
     ],
     blog: [
-      'Blog',
-      'Longer articles on engineering decisions, experiments and lessons from the lab.',
+      profile.publication,
+      'Technical writing by ' +
+        profile.name +
+        ' on the decisions, experiments and troubleshooting behind working networks.',
     ],
   } as const
 )[section];
@@ -44,6 +47,15 @@ const groups = [...new Set(entries.map(group))];
 
 <Index {title} {description}>
   <div class="chips" slot="tools">
+    {section === 'blog' && (
+      <>
+        <a href={url('blog/archive/')}>Archive and series</a>
+        <button class="btn" data-search-section="Blog">
+          Search writing
+        </button>
+        <a href={url('about/')}>About the author</a>
+      </>
+    )}
     {section === 'blog' && (
       <a href={url('rss.xml')}>
         <Rss size={15} /> Subscribe via RSS

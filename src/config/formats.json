@@ -1,0 +1,63 @@
+{
+  "Technical tutorial": [
+    "Goal and prerequisites",
+    "Set up the example",
+    "Implementation",
+    "Verify the result",
+    "Troubleshooting"
+  ],
+  "Engineering deep dive": [
+    "Question",
+    "Architecture",
+    "Mechanism",
+    "Worked example",
+    "Tradeoffs"
+  ],
+  "Engineering opinion": [
+    "Position",
+    "Supporting evidence",
+    "Counterarguments",
+    "Where this view applies"
+  ],
+  "Research article": [
+    "Research question",
+    "Method",
+    "Observations",
+    "Interpretation",
+    "Limitations and reproduction"
+  ],
+  "Project case study": [
+    "Problem",
+    "Constraints",
+    "Decisions",
+    "Implementation",
+    "Verified results",
+    "Open work"
+  ],
+  "Troubleshooting story": [
+    "Symptom",
+    "Scope",
+    "Hypotheses",
+    "Evidence",
+    "Correction and retest"
+  ],
+  "Learning reflection": [
+    "Learning goal",
+    "Practice",
+    "Evidence",
+    "Next step"
+  ],
+  "Technology evaluation": [
+    "Requirements",
+    "Comparison criteria",
+    "Method",
+    "Observations",
+    "Tradeoffs"
+  ],
+  "Engineering note": [
+    "Question",
+    "Observation",
+    "Example",
+    "Limitations"
+  ]
+}

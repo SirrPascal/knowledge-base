@@ -1,5 +1,9 @@
 # Engineering Hub changes
 
+## 0.6.0
+
+Added a configurable publication, series, archives, article formats, manual sharing preparation and a private editorial calendar. See [release guide](docs/releases/v0.6.md).
+
 ## 0.5.0
 
 Added 14 browser tools for addressing, switching, routing, IOS-style practice configurations and performance calculations. See [release guide](docs/releases/v0.5.md).
