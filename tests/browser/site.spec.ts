@@ -65,7 +65,17 @@ test('theme persistence, MDX, code copy and link copy', async ({ page, context }
 });
 test('mobile menu and documentation disclosures', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(/\.woff2$/, (route) => route.abort());
   await page.goto('./');
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await page
+    .locator('h1')
+    .evaluate(
+      (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+    );
+  expect(lines).toBeLessThan(1.1);
+  await page.unroute(/\.woff2$/);
+  await page.reload();
   await page.locator('#menu').click();
   await page.getByRole('navigation', { name: 'Main' }).getByText('Knowledge').click();
   await page.getByRole('link', { name: 'Python', exact: true }).click();
