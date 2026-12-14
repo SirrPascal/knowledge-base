@@ -44,6 +44,40 @@ Run npm run rehearse from a clean checkout. It verifies a knowledge note, lesson
 5. If checks fail, stop further rollout. Rebuild the prior approved revision in isolation and verify it with the same SITE_URL. Restore the approved artifact via the host or revert the regression through a new reviewed commit on main and repeat the authorized workflow. Do not rewrite history. For host failure preserve the artifact, verify the provider status and get approval before moving domain or hosting.
 6. For accidental private publication, contain access, revoke affected credentials, identify scope including Git, artifacts, caches and search indexes, notify the owner, request provider assistance where necessary and verify removal. A later deletion commit alone cannot remove historical data.
 
+### Cloudflare Workers static assets
+
+The repository also supports [Workers static assets](https://developers.cloudflare.com/workers/static-assets/) through `wrangler.jsonc`. The pinned local Wrangler deploys only `dist/`. Astro remains static; no Worker entry point or Cloudflare adapter is required. The existing GitHub Pages workflow remains available.
+
+The explicit configuration prevents [Wrangler automatic framework configuration](https://developers.cloudflare.com/workers/framework-guides/automatic-configuration/). There is deliberately no `build.command`: Workers Builds runs the existing build pipeline once, then Wrangler consumes its output. Do not run `wrangler setup` or add an Astro adapter for this target.
+
+The reported `public/.assetsignore` failure comes from the scanner's hidden-public-path rule, even when the file contains only harmless exclusions. This static deployment does not need that file. The scanner remains unchanged and continues rejecting it and other hidden public files. If a previous automatic setup left one behind, inspect its contents and the other generated changes, then remove only the confirmed generated files from that attempt. Do not whitelist hidden files or ignore scanner failures.
+
+After Pascal approves the destination and release, use these [Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/):
+
+| Setting | Value |
+| --- | --- |
+| Worker name | `knowledge-base`, matching `wrangler.jsonc` |
+| Root directory | Repository root |
+| Dependency installation | `npm ci` with development dependencies included |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Static assets | `./dist`, set in `wrangler.jsonc` |
+| Build variable `NODE_VERSION` | `24` |
+| Build variable `SITE_URL` | Approved canonical HTTPS origin with trailing slash |
+
+This Workers configuration serves at the origin root. Use a root `SITE_URL` for it; the `/knowledge-base/` example for GitHub Pages is a different hosting target. `SITE_URL` must be present during the Astro build so RSS, sitemap, canonical links and social metadata use the final address. A Wrangler runtime variable cannot change already generated HTML. Confirm the connected Worker name matches before deployment. Build settings and account permissions are managed in Cloudflare, not by this configuration file.
+
+For a local rehearsal using a reserved test origin:
+
+```sh
+npm ci
+npx playwright install chromium
+SITE_URL=https://example.invalid/ npm run verify
+WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run
+```
+
+Rebuild and verify with the approved address before publishing. The dry run validates configuration without uploading or proving live routing, account permissions or domain setup. It does not rebuild `dist/`; never deploy stale output. Follow the approval and artifact-review steps above, and review Cloudflare's production and preview triggers before pushing because a connected Workers Builds project can publish automatically. After an authorized deployment, check deep links, 404 responses, Pagefind search, RSS, sitemap and social metadata on the actual hostname.
+
 ## Maintenance
 
 Check workflow failures and sample the live site after each release. Review dependencies and npm audit monthly, test locked upgrades in isolation, check external links and stale claims quarterly. Review Node support, action versions, browser support, access controls and backup recoverability before each major release. Optional monitoring could check HTTPS and a nested page from an approved external location. No live alerts, analytics or field telemetry are configured.
