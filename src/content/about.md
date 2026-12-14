@@ -1,13 +1,17 @@
-My academic background is in Telecommunications and Information Technology. I’m interested in how networks carry traffic, how engineers find faults and how software can make routine network work easier to check.
+I’m Pascal Gathungu, a Telecommunications and IT graduate with professional experience in enterprise IT support, network infrastructure and unified communications.
 
 ## What I’m studying
 
-My current focus is Cisco routing and switching, Python for network engineers and network automation. I’m also interested in unified communications, network security, observability, cloud infrastructure and distributed systems.
+My technical interests include network engineering, telecommunications, network automation, cybersecurity and infrastructure observability.
 
 ## How I learn
 
-I use structured study, practical labs and independent research together. A short note records a concept. A lab gives me a way to try it. A project brings several of those experiments together.
+Through Engineering Hub, I document my technical learning, practical laboratories, engineering projects and independent research. The platform serves as both a personal knowledge library and a record of my continuing professional development.
 
 ## Where I’m heading
 
-I want to connect my telecommunications background with software engineering and reliable infrastructure operations. This site keeps the questions, experiments and evidence together as that work develops.
+I’m particularly interested in understanding how communication systems work, how infrastructure can be made more reliable and how software engineering can improve the way networks are designed, managed and operated.
+
+## Beyond the Packet
+
+Beyond the Packet is my technical journal, where I share engineering ideas, practical findings, technical explanations and perspectives developed through study and experimentation.

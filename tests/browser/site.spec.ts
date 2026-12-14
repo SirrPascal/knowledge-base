@@ -1,10 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, globSync } from 'node:fs';
 import { parse } from 'yaml';
+import profile from '../../src/config/profile.json' with { type: 'json' };
 import { AxeBuilder } from '@axe-core/playwright';
 
 test('navigate from a topic to a note, exercise, case study and tag', async ({ page }) => {
   await page.goto('./');
+  await expect(page.locator('main .headline')).toHaveText(profile.headline);
+  for (const { url } of profile.profiles)
+    await expect(page.locator('main a[rel=me][href="' + url + '"]')).toBeVisible();
   await page.getByText('Explore knowledge').click();
   await page.getByRole('link', { name: 'Network Engineering', exact: true }).click();
   await page.getByText('Routing and Switching', { exact: true }).first().click();

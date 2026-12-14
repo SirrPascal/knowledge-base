@@ -20,6 +20,7 @@ const { posts } = library;
       <div>
         <div class="eyebrow">{profile.publication}</div>
         <h1>{profile.name}</h1>
+        <p class="headline">{profile.headline}</p>
         <p class="lede">{profile.introduction}</p>
         <div class="links inline">
           <a class="btn primary" href={url('knowledge/')}>
@@ -94,7 +95,14 @@ const { posts } = library;
     content: '.';
     color: var(--accent);
   }
+  .headline {
+    margin-top: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    font-size: clamp(1rem, 1.45vw, 1.25rem);
+  }
   .lede {
+    margin-top: 0.65rem;
     max-width: 32rem;
     font-size: clamp(1.04rem, 1.38vw, 1.16rem);
     line-height: 1.68;
