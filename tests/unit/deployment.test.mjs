@@ -1,5 +1,65 @@
 import { expect, it } from 'vitest';
 import { authorize, checkProtection, treeDigest } from '../../scripts/release.mjs';
+
+it('deploys static assets without automatic Astro configuration or a second build', async () => {
+  const { mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } =
+    await import('node:fs');
+  const { execFileSync } = await import('node:child_process');
+  const { tmpdir } = await import('node:os');
+  const { join, resolve } = await import('node:path');
+  const { parseConfigFileTextToJson } = await import('typescript');
+  const config = readFileSync('wrangler.jsonc', 'utf8');
+  const { config: settings, error } = parseConfigFileTextToJson('wrangler.jsonc', config);
+  expect(error).toBeUndefined();
+  expect(settings.assets.directory).toBe('./dist');
+  expect(settings.main).toBeUndefined();
+  expect(settings.build).toBeUndefined();
+  const root = mkdtempSync(join(tmpdir(), 'hub-workers-'));
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')),
+  );
+  try {
+    const files = {
+      'wrangler.jsonc': config,
+      'package.json': JSON.stringify({
+        name: 'static-astro-fixture',
+        type: 'module',
+        dependencies: { astro: '7.5.1' },
+        scripts: { build: 'node -e "throw new Error(\'Unexpected second build\')"' },
+      }),
+      'astro.config.mjs': 'export default { output: "static" };\n',
+    };
+    for (const [file, contents] of Object.entries(files)) writeFileSync(join(root, file), contents);
+    mkdirSync(join(root, 'public'));
+    mkdirSync(join(root, 'dist'));
+    writeFileSync(join(root, 'dist/index.html'), '<!doctype html><title>Static fixture</title>');
+    const output = execFileSync(
+      process.execPath,
+      [resolve('node_modules/wrangler/bin/wrangler.js'), 'deploy', '--dry-run'],
+      {
+        cwd: root,
+        env: {
+          ...env,
+          CI: 'true',
+          WRANGLER_SEND_METRICS: 'false',
+          WRANGLER_LOG_PATH: join(root, 'wrangler.log'),
+        },
+        encoding: 'utf8',
+        stdio: 'pipe',
+        timeout: 20000,
+      },
+    );
+    expect(output).toContain('--dry-run: exiting now.');
+    expect(output).not.toMatch(/\[custom build\]|automatically configuri/i);
+    for (const [file, contents] of Object.entries(files))
+      expect(readFileSync(join(root, file), 'utf8')).toBe(contents);
+    expect(readdirSync(join(root, 'public'))).toEqual([]);
+    expect(readdirSync(join(root, 'dist'))).toEqual(['index.html']);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}, 30000);
+
 it('requires an exact public URL and release revision', () => {
   const sha = 'a'.repeat(40),
     valid = {

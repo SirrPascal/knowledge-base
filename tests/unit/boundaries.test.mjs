@@ -46,6 +46,36 @@ it('blocks unapproved preview files even when no page links to them', async () =
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+it('keeps rejecting hidden public files, including Wrangler exclusions', async () => {
+  const { mkdirSync } = await import('node:fs');
+  const { execFileSync } = await import('node:child_process');
+  const { resolve } = await import('node:path');
+  const cwd = mkdtempSync(join(tmpdir(), 'hub-hidden-public-'));
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')),
+  );
+  const run = (exe, ...args) => execFileSync(exe, args, { cwd, env, stdio: 'pipe' });
+  const scan = () => run(process.execPath, resolve('scripts/scan.mjs'));
+  try {
+    run('git', 'init', '-q');
+    mkdirSync(join(cwd, 'public'));
+    expect(scan).not.toThrow();
+    for (const file of ['.assetsignore', '.hidden']) {
+      const path = join(cwd, 'public', file);
+      writeFileSync(path, '_worker.js\n_routes.json');
+      expect(scan).toThrow('Review potential secrets or private files in public/' + file);
+      run('git', 'add', '--', 'public/' + file);
+      expect(scan).toThrow('Review potential secrets or private files in public/' + file);
+      run('git', 'rm', '--cached', '--', 'public/' + file);
+      rmSync(path);
+    }
+    expect(scan).not.toThrow();
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
 it('scans staged bytes despite ignored paths and clean working replacements', async () => {
   const { mkdirSync } = await import('node:fs');
   const { execFileSync } = await import('node:child_process');
