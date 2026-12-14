@@ -1,4 +1,4 @@
-import { inspectIndex, restricted } from './boundaries.mjs';
+import { inspectIndex, restricted, reviewedMedia } from './boundaries.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, lstatSync } from 'node:fs';
 const patterns = [
@@ -26,6 +26,7 @@ for (const path of paths) {
   if (/(^|\/)(?:_?private\/|\.env(?!\.example)|.*\.(?:key|pem|p12|pcap\w*))/.test(path))
     issues.add(path);
   const bytes = readFileSync(path);
+  if (!reviewedMedia(path, bytes)) issues.add(path);
   if (!bytes.includes(0) && patterns.some((pattern) => pattern.test(bytes.toString())))
     issues.add(path);
 }

@@ -61,11 +61,13 @@ For example, the variables note connects to formatted strings, the generator lab
 
 A milestone uses a learning path's **key** in `path`. Choose one of Not started, Studying, Understood, Practised, Independent, Proficient or Advanced. Include evidence and date the change. Optional `assessments` contain labeled links to public material. The journey shows each path’s latest updated milestone, with alphabetical title order for a same-day tie. The home list uses Studying records. A missing milestone remains unassessed. There is no percentage calculation.
 
+In Studio, open Study journal and choose a course and lesson from the suggestions. Choosing a lesson fills in its module, course and path. You can also type an unlisted study topic. Dates default to the Nairobi calendar day. Recording a session writes only to private storage. It leaves competency and course completion unchanged.
+
 ## 4. Review, then release
 
 1. Run `npm run drafts` locally and open the generated route, for example [the dictionaries draft](http://localhost:4322/knowledge/python-dictionaries/) after the example command. A preview badge indicates unpublished work. The development search uses a local text index. Draft preview includes unpublished entries in that local index.
 2. Review the page and follow [the publication checklist](publication.md). Replace the title, summary, example values, template headings and dates as needed. Keep unresolved findings explicit.
-3. Set `draft: false` when ready. The flag controls publication. A future date does not schedule release. Stop the draft server, run `npm run verify` and then `npm run preview`. Check the public route, links, Pagefind search and generated sharing image. For posts also check `/rss.xml`.
+3. Set `draft: false` when ready. Blog entries also require explicit editorial approval with `approved: true`. The flag controls publication. A future date does not schedule release. Stop the draft server, run `npm run verify` and then `npm run preview`. Check the public route, links, Pagefind search and generated sharing image. For posts also check `/rss.xml`.
 4. Review the intended files with Git, commit only approved material and use the release process. After deployment, inspect the canonical page before using Copy link or Share on LinkedIn. The share action opens LinkedIn's composer. Nothing is posted automatically.
 
 See [Learning and knowledge](releases/v0.2.md) for course authoring, progress, evidence and topic hierarchy.

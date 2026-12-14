@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { readFileSync, readdirSync, lstatSync } from 'node:fs';
+import { readFileSync, readdirSync, lstatSync, realpathSync } from 'node:fs';
 import { join, isAbsolute } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -135,20 +135,53 @@ const app = () => {
     if (name) return join(parent, name);
   }
 };
-function generator() {
-  if (!gen || !isAbsolute(gen)) return { status: 'Unconfigured' };
+// Recovery may change where bytes come from, never which digest is trusted.
+function student(recoveryPath) {
+  const blocked = {
+    status: 'Student file unavailable or checksum mismatch. Linked assessment blocked.',
+    match: false,
+  };
+  if (!gen || !isAbsolute(gen)) return { status: 'Unconfigured', match: false };
   try {
-    const record = JSON.parse(readFileSync(join(gen, 'labs.json'), 'utf8'))['LAB-02A'];
-    const file = join(gen, 'output/LAB-02A-Basic-Connectivity.pkt');
-    const match = digest(readFileSync(file)) === record.student_sha256;
-    return {
-      status: match
-        ? 'Student checksum matches. Simulation unverified.'
-        : 'Checksum mismatch. Linked assessment blocked.',
-      match,
-    };
+    const base = realpathSync(gen);
+    function readRegular(file, optional = false) {
+      const stat = lstatSync(file, { throwIfNoEntry: false });
+      if (!stat && optional) return;
+      assert(
+        stat?.isFile() &&
+          stat.size > 0 &&
+          stat.size <= 3000000 &&
+          stat.nlink === 1 &&
+          realpathSync(file) === file,
+        'Expected a bounded regular file',
+      );
+      return readFileSync(file);
+    }
+    const record = JSON.parse(readRegular(join(base, 'labs.json')).toString('utf8'))['LAB-02A'];
+    const relative = 'output/LAB-02A-Basic-Connectivity.pkt';
+    if (record?.student_file !== relative || !/^[a-f0-9]{64}$/.test(record.student_sha256))
+      return blocked;
+    const primary = readRegular(join(base, relative), true);
+    if (primary && digest(primary) === record.student_sha256)
+      return {
+        match: true,
+        bytes: primary,
+        status: 'Generator file matches the manifest. Verify simulation separately.',
+      };
+    const recovery = recoveryPath();
+    const recovered = lstatSync(recovery, { throwIfNoEntry: false })
+      ? readRegular(realpathSync(recovery))
+      : undefined;
+    if (recovered && digest(recovered) === record.student_sha256)
+      return {
+        match: true,
+        bytes: recovered,
+        status:
+          'Using a verified recovery. Generator output is missing or changed. Verify simulation separately.',
+      };
+    return blocked;
   } catch {
-    return { status: 'Unavailable' };
+    return blocked;
   }
 }
 export async function discover(url, request = fetch) {
@@ -185,6 +218,11 @@ export async function discover(url, request = fetch) {
 }
 export function labs({ json, put, list, path, write, local }) {
   const folder = 'labs/';
+  const pinned = () => student(() => path(local + 'verified/LAB-02A.pkt'));
+  function generator() {
+    const { status, match } = pinned();
+    return { status, match };
+  }
   const attempts = () =>
     list(local + 'labs')
       .filter((s) => /^[a-f0-9-]{36}$/.test(s))
@@ -310,8 +348,9 @@ export function labs({ json, put, list, path, write, local }) {
       return artifact(readFileSync(p), 'pkt');
     }
     if (action === 'labStudent') {
-      assert(generator().match, 'Student file unavailable or checksum mismatch');
-      return artifact(readFileSync(join(gen, 'output/LAB-02A-Basic-Connectivity.pkt')), 'pkt');
+      const selected = pinned();
+      assert(selected.match, 'Student file unavailable or checksum mismatch');
+      return artifact(selected.bytes, 'pkt');
     }
     if (action === 'labGrade') {
       assert(

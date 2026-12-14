@@ -73,10 +73,30 @@ test('mobile menu and documentation disclosures', async ({ page }) => {
   await expect(page).toHaveURL(/#literal-braces/);
 });
 test('draft articles absent in public responses', async ({ page, request }) => {
+  const home = (await page.goto('./'))!.url();
+  const indexed = await page.evaluate(async (url) => {
+    const index = await import(url);
+    const hits = await index.search(null);
+    return Promise.all(
+      hits.results.map(async (hit: { data: () => Promise<unknown> }) =>
+        JSON.stringify(await hit.data()),
+      ),
+    );
+  }, home + 'pagefind/pagefind.js');
+  expect(indexed.length).toBeGreaterThan(0);
+  const dataSet = indexed.join('\n');
+  expect(
+    /STUDIO_PRIVATE_?SENTINEL|hiddenmetadatafixture|private\/studio\/|HUB_GNS_AUTH|HUB_GENERATOR/i.test(
+      dataSet,
+    ),
+  ).toBe(false);
   await page.goto('blog/');
   for (const file of globSync('src/content/blog/**/*.{md,mdx}')) {
     const data = parse(readFileSync(file, 'utf8').split(/^---\s*$/m)[1]!);
-    if (!data.draft) continue;
+    if (!data.draft && (!data.visibility || data.visibility === 'public')) continue;
+    expect(dataSet.includes('/blog/' + data.slug + '/') || dataSet.includes(data.title)).toBe(
+      false,
+    );
     await expect(page.locator('main')).not.toContainText(data.title);
     expect((await request.get('blog/' + data.slug + '/')).status()).toBe(404);
     await page.locator('#open-search').click();

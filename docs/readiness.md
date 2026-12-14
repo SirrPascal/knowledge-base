@@ -1,6 +1,8 @@
 # Engineering Hub release review
 
-14 December 2026 · 1.0.0-rc.2 · **Conditionally ready for owner review**. Public deployment remains on hold. See [architecture](architecture.md), [threat model](security.md), [operations and rollback](operations.md) and [publication policy](publication.md).
+14 December 2026 · 1.0.0-rc.3 · **Conditionally ready for owner review**. Public deployment remains on hold. See [architecture](architecture.md), [threat model](security.md), [operations and rollback](operations.md) and [publication policy](publication.md).
+
+See the [RC3 implementation report, risk classification and owner checklist](releases/v1.0.0-rc.3.md). Verification is complete for the tested local workflows. Production activation is blocked pending repository protections and owner approval.
 
 ## Release traceability
 
@@ -12,19 +14,20 @@
 | [0.4](releases/v0.4.md) · eb75679 | Lab manifests, attempts, private artifacts, text comparisons, evidence drafts, numeric fixtures, adapter status | Native validation is partial. No live GNS3 verification or learner code execution. File launch requires a manual retest. |
 | [0.5](releases/v0.5.md) · 6288be8 | All 14 first-priority tools, numeric boundary cases, local traces and exports | Simplified simulations and unverified vendor commands. Additional catalog tools deferred. |
 | [0.6](releases/v0.6.md) · 8effe8d | Editorial calendar, nine formats, private outlines, ordered series, archive, revisions, sharing preparation, metadata and feed | Zero public articles. Distribution is manual. Optional provider accounts and telemetry unconfigured. |
-| 1.0 candidate | Restricted index and output checks, regression tests, recovery rehearsal, operations and dependency review | Live hosting, field telemetry, external backup and owner acceptance outstanding. |
+| 1.0 RC1 and RC2 | Restricted index and output checks, regression tests, recovery rehearsal, operations and dependency review | Live hosting, field telemetry, external backup and owner acceptance outstanding. |
+| [1.0 RC3](releases/v1.0.0-rc.3.md) | Verified lab recovery, journal suggestions, stronger media and deployment checks, worked examples and disposable publication | Native simulation, live GNS3, protected hosting, encrypted backup and owner acceptance pending. |
 
 ## Release gates
 
 | Gate | Status | Evidence and remaining control |
 | --- | --- | --- |
 | A · Architecture | Verified locally | Astro static output and separate loopback service. Source directories and private data remain outside dist. |
-| B · Core workflows | Verified within tested scope | Tests cover navigation, reading, search, creating and recovering a revision, editorial planning, lab evidence and calculator examples. Native apps remain separate. |
+| B · Core workflows | Verified within tested scope | Disposable study, private evidence, competency edit, project links, article preparation, rendered backlinks, search and exports passed. Native apps remain separate. |
 | C · Content | Partial | Content validates. Verify professional channels and review existing notes, labs and project statements. Approve a first original article before a publication launch. |
-| D · Security and privacy | Partial | Working files, Git index, local capability checks, output markers and negative tests. npm audit reported zero known findings for the candidate dependency tree. Review trusted local integrations and host permissions separately. |
-| E · Engineering | Partial | Known answers, every IPv4 and IPv6 prefix length, capacity constraints, routing, MAC learning, ARP and command validation. No live network verification. |
+| D · Security and privacy | Partial | Accessible history, logs, index, working files, media, rendered data and search reviewed. No confidential exposure identified within scope. npm audit reported zero known findings for the candidate dependency tree. Review trusted local integrations and host permissions separately. |
+| E · Engineering | Partial | All 14 tools passed worked checks. Original lab digest recovered. Native operation and GNS3 remain unverified. |
 | F · Experience | Partial | Sampled responsive browser checks, automated accessibility and lab performance. Manual assistive technology and field experience unverified. |
-| G · Deployment | Partial | Read-only checks and an optional manual Pages job exist. No production domain, host permissions, HTTPS, remote rollback or live checks verified. |
+| G · Deployment | Blocked | The review found no protected main or deployment environment. Owner dispatch, environment review, current revision, destination and unchanged files are required. No live checks or deployment. |
 | H · Operations | Partial | Synthetic restoration passes. Encrypted off-device backup and monitoring need owner setup. |
 | I · Owner decision | Pending | Confirm profile, contacts, content, final hostname, release revision and public launch separately. No stable tag or deployment. |
 
@@ -32,7 +35,12 @@
 
 Run npm ci, npm run verify, npm run test:privacy and npm run rehearse on Node 24. Run npm run preview, then `node scripts/inspect.mjs review '' knowledge/python-formatted-strings/ journey/ labs/ tools/ tools/ipv4/ blog/` with three Playwright engines installed. Studio is tested with disposable workspaces. No real draft content is required for CI. Review the actual test code and repeat the tests independently.
 
-- Local candidate run passed 59 unit and 22 Playwright tests. Astro completed with no diagnostics. Static verification checked 93 pages, 3,001 local links, 68 search entries, metadata, sitemap, RSS and exclusion of three local source drafts. Additional private outlines are isolated outside Astro. Empty content collections can emit expected warnings.
+- RC3 passed 65 unit and 24 Playwright tests. Static verification checked 93 pages, 3,001 internal links and 68 indexed documents. The isolated workflow produced 97 pages, 3,181 links and 72 indexed documents. The owner retains screenshots, logs, checks and simulator evidence locally in the ignored captures/rc3 directory.
+- RC3 covered 165 route and viewport combinations. One mobile Lighthouse run on the local formatted strings note scored 100 in performance and accessibility, with LCP 0.90 s and CLS 0.002. A synthetic restore recovered three tracked files and six disposable files. See [RC3 evidence](releases/v1.0.0-rc.3.md) for coverage limits.
+
+### Historical RC2 evidence
+
+- RC2 passed 59 unit and 22 Playwright tests. Astro completed with no diagnostics. Static verification checked 93 pages, 3,001 local links, 68 search entries, metadata, sitemap, RSS and exclusion of three local source drafts. Additional private outlines are isolated outside Astro. Empty content collections can emit expected warnings.
 - A separate two-article synthetic build below /knowledge-base/ produced 96 pages including linked series entries, an archive, social assets and both RSS entries. All 3,111 internal links passed. The sample files remained outside this repository.
 - Representative Chromium, Firefox and WebKit checks sampled widths 320, 375, 768, 1024 and 1440, including both themes. Automated axe checks cover selected public pages and the switching example. This is not a full WCAG certification.
 - Lighthouse 13.8.0 mobile on the local formatted strings note reported performance 100, accessibility 100, LCP 0.9 s, CLS 0.002 and 166,252 bytes in one run. The local article targets are 90, 2.5 s and 0.1 respectively for performance, LCP and CLS. [Field metrics](https://web.dev/articles/vitals) require real user measurements. No live measurements are available.
@@ -57,4 +65,4 @@ The prior 0.6 checkout at 8effe8d rebuilt successfully with npm ci and the repos
 
 ## Owner acceptance
 
-Start from a clean public checkout. Open a note from search, follow a lesson to practice, reset a calculator after invalid input, inspect a simulator trace and check the archive and feed. In Studio create a practice note, edit metadata, reload after autosave, inspect history, check a numeric lab attempt and prepare a sample caption. Keep unapproved material private. Confirm the contact channels and publication name, inspect each claim and select a host only after completing these checks.
+Use the [twelve owner checks](releases/v1.0.0-rc.3.md#owner-acceptance--0-of-12). Start from a clean public checkout. Open a note from search, follow a lesson to practice, reset a calculator after invalid input, inspect a simulator trace and check the archive and feed. In Studio create a practice note, edit metadata, reload after autosave, inspect history, check a numeric lab attempt and prepare a sample caption. Keep unapproved material private. Confirm the contact channels and publication name, inspect each claim and select a host only after completing these checks.

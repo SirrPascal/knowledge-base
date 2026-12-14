@@ -25,11 +25,11 @@ Open [the draft library](http://localhost:4322/knowledge/) and edit the generate
 | `npm run drafts` | Local development with draft routes at [localhost:4322](http://localhost:4322/) |
 | `npm run check` | Astro and TypeScript diagnostics |
 | `npm test` | Vitest validation and template tests |
-| `npm run scan` | Check working files for common secrets and prohibited public paths |
+| `npm run scan` | Inspect staged blobs, working files, reviewed media and public assets |
 | `npm run build` | Scan, render, index with Pagefind and check output, links, RSS and metadata |
 | `npm run preview` | Serve the last build locally at [localhost:4321](http://localhost:4321/) |
 | `npm run test:e2e` | Run Playwright against an existing build on a separate local port |
-| `npm run test:privacy` | Build synthetic visibility fixtures in isolation and inspect Pagefind, HTML, feed and sitemap |
+| `npm run test:privacy` | Rehearse a private study session through approved fixture publication and inspect Pagefind, HTML, feed and sitemap |
 | `npm run rehearse` | Restore representative Git files and a disposable private workspace and verify hashes |
 | `npm run verify` | Type check, unit tests, full production build and browser suite |
 
@@ -51,7 +51,7 @@ Rebuild with the actual address before publishing. Only `dist/` is deployable. K
 
 ## Project map
 
-Start with [release readiness](docs/readiness.md) and the [operations guide](docs/operations.md) before any rollout.
+See the [RC3 verification report and owner checklist](docs/releases/v1.0.0-rc.3.md). Start with [release readiness](docs/readiness.md) and the [operations guide](docs/operations.md) before any rollout.
 
 - [Phase 1 results and local screenshots](docs/implementation.md)
 - [Product requirements and roadmap](docs/product.md)

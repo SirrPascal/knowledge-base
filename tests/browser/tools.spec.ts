@@ -30,3 +30,23 @@ test('recover from invalid input and inspect an accessible simulation', async ({
   await page.getByText('Clear table').click();
   await expect(page.locator('#feedback')).toContainText('cleared');
 });
+
+test('exports reviewed results and hides downloads after editing', async ({ page }) => {
+  const { readFile } = await import('node:fs/promises');
+  const download = async (name: string) => {
+    const event = page.waitForEvent('download');
+    await page.locator('#download-result').click();
+    const file = await event;
+    expect(file.suggestedFilename()).toBe(name);
+    return readFile(await file.path(), 'utf8');
+  };
+  await page.goto('tools/ipv4/');
+  expect(JSON.parse(await download('ipv4.json')).values).toMatchObject({
+    Network: '192.0.2.64/26',
+    'Host count': 62,
+  });
+  await page.locator('[name=address]').fill('invalid');
+  await expect(page.locator('#download-result')).toBeHidden();
+  await page.goto('tools/interface/');
+  expect(await download('interface.txt')).toBe(await page.locator('#results pre').textContent());
+});

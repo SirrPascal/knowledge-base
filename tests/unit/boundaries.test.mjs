@@ -34,3 +34,60 @@ it('detects private markers in rendered data', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+it('blocks unapproved preview files even when no page links to them', async () => {
+  const { mkdirSync } = await import('node:fs');
+  const dir = mkdtempSync(join(tmpdir(), 'hub-social-'));
+  try {
+    mkdirSync(join(dir, 'social'));
+    writeFileSync(join(dir, 'social', 'draft.png'), 'synthetic');
+    expect(() => inspectOutput(dir, new Set(['social/reviewed.png']))).toThrow(/Restricted/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+it('scans staged bytes despite ignored paths and clean working replacements', async () => {
+  const { mkdirSync } = await import('node:fs');
+  const { execFileSync } = await import('node:child_process');
+  const { dirname, resolve } = await import('node:path');
+  const cwd = mkdtempSync(join(tmpdir(), 'hub-staging-'));
+  // A commit hook can inherit an alternate index. Never point the fixture at it.
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')),
+  );
+  const run = (exe, ...args) => execFileSync(exe, args, { cwd, env, stdio: 'pipe' });
+  const scan = () => run(process.execPath, resolve('scripts/scan.mjs'));
+  try {
+    run('git', 'init', '-q');
+    mkdirSync(join(cwd, 'public'));
+    writeFileSync(join(cwd, '.gitignore'), '*\n');
+    const cases = [
+      ['notes.md', '---\ndraft: true\n---\n'],
+      ['other/study.md', '---\nvisibility: private\n---\n'],
+      ['src/content/blog/idea.md', '---\ndraft: false\napproved: false\n---\n'],
+      ['private/studio/working.json', '{}'],
+      ['notes.md.private.txt', 'review'],
+      ['public/snapshot.png', Buffer.from([137, 80, 78, 71, 0])],
+      ['public/social/old.png', 'preview'],
+      ['public/mark.svg', 'changed'],
+      ['generated/topology.gns3project', 'fixture'],
+      ['evidence/attempt.cfg', 'fixture'],
+      ['notes.txt', 'STUDIO_PRIVATE_SENTINEL'],
+      ['public/site.txt', 'api_key' + '=' + 'fake'.repeat(6)],
+    ];
+    for (const [file, bytes] of cases) {
+      const path = join(cwd, file);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, bytes);
+      run('git', 'add', '-f', '--', file);
+      rmSync(path);
+      expect(scan, file).toThrow(/staged content|restricted index/);
+      run('git', 'rm', '-f', '--cached', '--', file);
+    }
+    writeFileSync(join(cwd, 'README.md'), 'Reviewed fixture');
+    run('git', 'add', '-f', '--', 'README.md');
+    expect(scan).not.toThrow();
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}, 15000);

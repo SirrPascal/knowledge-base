@@ -21,3 +21,9 @@ private/
 *.pka
 
 *.private.txt
+*.private.*
+*.cfg
+*.gns3project
+*.bak
+*.sqlite*
+*.pcapng

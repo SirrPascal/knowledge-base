@@ -1,5 +1,9 @@
 # Engineering Hub changes
 
+## 1.0.0-rc.3
+
+The [candidate report](docs/releases/v1.0.0-rc.3.md) covers the public history review, exact-digest lab recovery, study journal suggestions, worked toolbox results and end-to-end privacy rehearsal. Manual deployment now checks owner identity, branch and environment protections, the reviewed URL and revision, and the static files before upload. No stable release or deployment.
+
 ## 1.0.0-rc.2
 
 Addressed the independent review with conflict-safe exports, a separate notes download, a synthetic visibility build, full restore manifests, pinned workflow actions and stricter manual deployment checks. Release decision and remaining approvals are in [readiness](docs/readiness.md).

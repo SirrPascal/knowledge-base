@@ -101,3 +101,51 @@ it('checks measurement denominators and decimal units', () => {
   expect(() => loss('3', '4', '')).toThrow();
   expect(() => uptime('1', '0', '1', '90')).toThrow();
 });
+
+it('matches worked answers across the fourteen tools', () => {
+  const check = (slug: string, fields: Record<string, string> = {}) =>
+    calculate(slug, { ...preset(slug), ...fields });
+  expect(check('ipv4', { address: '198.51.100.127/27' }).values).toMatchObject({
+    Network: '198.51.100.96/27',
+    Broadcast: '198.51.100.127',
+    'Host count': 30,
+  });
+  expect(check('ipv6', { address: '2001:db8::a/64', child: '80' }).values).toMatchObject({
+    Addresses: '18446744073709551616',
+    'Child networks': '65536',
+    'Last child': '2001:db8:0:0:ffff::/80',
+  });
+  expect(
+    check('vlsm', { requests: 'Voice 28\nData 60\nLink p2p' }).allocations?.map((a) => a.network),
+  ).toEqual(['192.0.2.0/26', '192.0.2.64/27', '192.0.2.96/31']);
+  expect(check('cidr', { second: '192.0.2.32/27' }).values).toMatchObject({
+    'Shared addresses': 32,
+    'Extra addresses covered': 0,
+  });
+  expect(check('binary', { value: '0b10100101' }).values.Decimal).toBe('165');
+  expect(check('routing', { target: '192.0.2.128' }).values.Selected).toBe('192.0.2.0/24');
+  expect(
+    check('ethernet', {
+      frames: preset('ethernet').frames + '\n3 02:00:00:00:00:01 02:00:00:00:00:02',
+    }).values['Last egress'],
+  ).toBe('2');
+  expect(check('arp', { target: '192.0.2.90' }).values['ARP entry']).toBe(
+    '192.0.2.90 → 02:00:00:00:00:02',
+  );
+  expect(check('interface').config).toContain(' ip address 192.0.2.65 255.255.255.192\n shutdown');
+  expect(check('vlan', { mode: 'Trunk' }).config).toContain(
+    ' switchport trunk native vlan 20\n switchport trunk allowed vlan 20,30',
+  );
+  expect(check('static-route', { route: '198.51.100.128/25' }).config).toContain(
+    'ip route 198.51.100.128 255.255.255.128 192.0.2.1',
+  );
+  expect(
+    check('bandwidth', { used: '8', volume: '1', unit: 'MiB' }).values['Transfer seconds'],
+  ).toBe(1.048576);
+  expect(check('loss', { sent: '8', received: '7' }).values['Loss (%)']).toBe(12.5);
+  expect(
+    check('availability', { total: '1500', excluded: '60', target: '99', down: '15' }).values[
+      'Remaining minutes'
+    ],
+  ).toBe(-0.6);
+});

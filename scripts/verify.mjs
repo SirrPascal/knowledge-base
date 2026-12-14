@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
 const site = new URL(process.env.SITE_URL || 'http://localhost:4321/');
 if (!site.pathname.endsWith('/')) site.pathname += '/';
 const read = (file) => readFileSync(join('dist', file), 'utf8');
-inspectOutput('dist');
+const social = new Set();
+assert.deepEqual(JSON.parse(read('local-search.json')), []);
 const files = readdirSync('dist', { recursive: true });
 const html = files.filter((f) => f.endsWith('.html'));
 const anchors = new Map(),
@@ -91,12 +92,22 @@ for (const file of content) {
     route = section + '/' + data.slug + '/';
   assert.equal(anchors.has(route + 'index.html'), !data.draft, route);
   assert.equal(urls.has(site.href + route), !data.draft, route);
+  if (!data.draft && ['projects', 'blog'].includes(section)) {
+    const image = 'social/' + data.key + '.png';
+    social.add(image);
+    assert(existsSync(join('dist', image)), 'Missing generated preview');
+    assert.equal(
+      load(read(route + 'index.html'))('meta[property="og:image"]').attr('content'),
+      site.href + (data.cover || image),
+    );
+  }
   if (section === 'blog') {
     assert.equal(rssLinks.has(site.href + route), !data.draft, route);
     if (!data.draft) publishedPosts++;
   }
   if (data.draft) draftRoutes.push('/' + route);
 }
+inspectOutput('dist', social);
 assert.equal(publishedPosts, rssLinks.size);
 for (const f of files.filter((f) => /\.(html|xml|js|json|txt)$/.test(f))) {
   const source = read(f);

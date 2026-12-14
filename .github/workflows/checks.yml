@@ -31,13 +31,20 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run scan
       - run: npx playwright install --with-deps chromium
       - run: npm run verify
+      - name: Fingerprint verified static files
+        id: verified
+        run: |
+          digest=$(node scripts/release.mjs --digest)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - run: npm run test:privacy
       - run: npm run rehearse
       - name: Confirm release URL
         if: inputs.deploy && github.ref == 'refs/heads/main'
         env:
+          VERIFIED_DIGEST: ${{ steps.verified.outputs.digest }}
           APPROVED_URL: ${{ inputs.approved_url }}
           APPROVED_SHA: ${{ inputs.approved_sha }}
         run: node scripts/release.mjs

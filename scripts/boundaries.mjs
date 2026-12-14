@@ -1,15 +1,48 @@
+import { createHash } from 'node:crypto';
+import media from './reviewed-media.json' with { type: 'json' };
 import { parse } from 'yaml';
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, lstatSync } from 'node:fs';
 
 export const restricted =
-  /(?:^|\/)(?:_?private|captures|\.env(?!\.example$)[^/]*|_?drafts?|answer[-_]keys?|\.git)(?:\/|$)|\.(?:private\.txt|pem|key|p12|pka|pkt|gns3|pcap\w*|sqlite\w*|env|bak|zip|tar|tgz|gz)$/i;
+  /(?:^|\/)(?:_?private|captures|\.env(?!\.example$)[^/]*|_?drafts?|answer[-_]keys?|review[-_]exports?|fault[-_]manifests?|backups?|public\/social(?:\.png)?|\.git)(?:\/|$)|\.(?:private(?:\.[^/]+)?|log|cfg|conf|pem|key|p12|pka|pkt|gns3(?:project|a)?|pcap\w*|sqlite\w*|env|bak|zip|tar|tgz|gz)$/i;
+export function reviewedMedia(path, bytes) {
+  if (
+    !bytes.includes(0) &&
+    !/\.(?:png|gif|jpe?g|heic|tiff?|bmp|webp|avif|svg|ico|pdf|mov|mp[34]|webm|wav)$/i.test(path)
+  )
+    return true;
+  return media[path] === createHash('sha256').update(bytes).digest('hex');
+}
 export function approved(path, text) {
   if (restricted.test(path)) return false;
-  if (!/^src\/content\/[^/]+\/.*\.mdx?$/i.test(path)) return true;
-  const header = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-  if (!header) return false;
-  const d = parse(header[1], { maxAliasCount: 0 });
+  if (
+    !/^(?:scripts\/(?:privacy|recovery|boundaries)|tests\/unit\/boundaries\.test)\.mjs$/.test(
+      path,
+    ) &&
+    /STUDIO_PRIVATE_SENTINEL/i.test(text)
+  )
+    return false;
+  if (!/\.mdx?$/i.test(path)) return true;
+  if (/^public\//i.test(path)) return false;
+  if (/^templates\/[a-z]+\.md$/.test(path) && text.includes('key: {{key}}')) return true;
+  const content = /^src\/content\//i.test(path) && path !== 'src/content/about.md';
+  const header = text.match(/^\s*---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+  if (!header) return !content;
+  let d;
+  try {
+    d = parse(header[1], { maxAliasCount: 0 });
+  } catch {
+    return false;
+  }
+  if (!content)
+    return (
+      d?.draft !== true &&
+      d?.private !== true &&
+      d?.approved !== false &&
+      (!d?.visibility || d.visibility === 'public')
+    );
+  if (!d || d.private === true) return false;
   return (
     d.draft === false &&
     (!d.visibility || d.visibility === 'public') &&
@@ -42,13 +75,14 @@ export function inspectIndex(patterns) {
     const text = blob.toString();
     if (
       !approved(file, text) ||
+      !reviewedMedia(file, blob) ||
       (!blob.includes(0) && file !== 'package-lock.json' && patterns.some((p) => p.test(text)))
     )
       throw Error('Private, unapproved or sensitive staged content at ' + file);
   }
   return entries.length;
 }
-export function inspectOutput(dir) {
+export function inspectOutput(dir, social = new Set()) {
   const files = readdirSync(dir, { recursive: true });
   for (const f of files) {
     const p = dir + '/' + f,
@@ -56,6 +90,7 @@ export function inspectOutput(dir) {
     if (
       stat.isSymbolicLink() ||
       restricted.test(f) ||
+      (stat.isFile() && /^social\//i.test(f) && !social.has(f)) ||
       /(^|\/)(studio|@fs|src|node_modules|templates|tests)(\/|$)|\.map$/i.test(f)
     )
       throw Error('Restricted output path ' + f);

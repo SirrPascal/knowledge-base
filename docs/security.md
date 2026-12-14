@@ -12,4 +12,12 @@ The public trust boundary is a static directory generated from reviewed content.
 | Simulator or service misconfiguration | Configured local generator only, per-action confirmation, private copies and digests, timeouts, limited HTTPS version lookup. No untrusted Python runner. | The selected checkout, interpreter and local Git hooks execute with local privileges. Only configure trusted installations. Remote authorization and real simulator behavior need independent verification. |
 | Supply chain and deployment | Lockfile, clean installation, dependency advisory check, isolated CI build, manual Pages publication with separate permissions. | The workflow pins action revisions. Review updates and environment restrictions before adopting a production target. An advisory scan does not prove absence of defects. |
 
+## RC3 release controls
+
+The hook and CI check staged bytes even when a restricted file was force-added and then removed from disk. Binary and media files need an exact path and digest in the [reviewed asset list](publication.md). Output validation checks expected generated card names and the production search fallback. Browser tests read the search index, including metadata. Private, instructor and draft posts, backlinks, review notes and attempted publication of an invalid relationship are exercised in a disposable workspace.
+
+A GitHub check cannot make already pushed data private. The scanner uses heuristics and cannot establish authorship or decide if a screenshot or a valid-looking public paragraph is safe. Keep private drafts in Studio, review the complete commit range and use separate storage for restricted work. The three numeric practice fixtures are inspectable examples. Never use their embedded expected outputs for confidential assessments.
+
+The manual release checks the requesting account, protected head, required deployment review, exact URL, revision and unchanged output digest. These controls depend on trusted maintainers, workflow settings and an available GitHub API. Review branch rules and administrator bypass permissions before launch. A digest detects changed files between checks. It cannot vouch for the build toolchain or attest to bytes served by a remote provider.
+
 Report issues privately to the owner. Follow [operations](operations.md) for recovery and exposure containment. Retain sanitized results and avoid copying sensitive source, credentials, tool inputs or lab solutions into public reports.

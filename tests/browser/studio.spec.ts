@@ -88,3 +88,24 @@ test('a stale tab exports pending metadata, Markdown and separate review notes',
   expect(text).not.toContain('Personal reminder');
   expect(await download('#download-notes')).toBe('Personal reminder');
 });
+
+test('journal suggests matching lessons and records linked course keys privately', async ({
+  page,
+}) => {
+  await page.goto(site);
+  await expect(page.locator('#rows')).toBeVisible();
+  await page.locator('#journal').click();
+  const field = (key: string) => page.locator('[data-key="' + key + '"]');
+  await field('course').fill('python-course');
+  await expect(page.locator('#study-lesson option[value="typed-interfaces"]')).toHaveCount(1);
+  await expect(page.locator('#study-lesson option[value="read-ios"]')).toHaveCount(0);
+  await field('lesson').fill('typed-interfaces');
+  await expect(field('module')).toHaveValue('python-1');
+  await expect(field('path')).toHaveValue('python-networking');
+  await field('topics').fill('Disposable counter study');
+  await field('notes').fill('Fixture observation');
+  await page.locator('#record').click();
+  await page.locator('summary').filter({ hasText: 'Disposable counter study' }).click();
+  await expect(page.locator('main details[open] pre')).toContainText('typed-interfaces');
+  await expect(page.locator('main details[open] pre')).toContainText('python-course');
+});

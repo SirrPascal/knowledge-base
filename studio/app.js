@@ -182,7 +182,7 @@ function field(k, t, v) {
             '" type="' +
             (t === 'number'
               ? 'number'
-              : ['published', 'created', 'studied', 'reviewed', 'updated'].includes(k)
+              : ['date', 'published', 'created', 'studied', 'reviewed', 'updated'].includes(k)
                 ? 'date'
                 : 'text') +
             '" ' +
@@ -423,7 +423,9 @@ function journal() {
           field(
             k,
             k === 'minutes' ? 'number' : 'string',
-            k === 'date' ? new Date().toISOString().slice(0, 10) : '',
+            k === 'date'
+              ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Nairobi' }).format(new Date())
+              : '',
           ),
         )
         .join('') +
@@ -439,6 +441,48 @@ function journal() {
         )
         .join(''),
   );
+  // Offer linked records while preserving free text for study outside the library.
+  const pickers = ['path', 'course', 'module', 'lesson'].map((name, i) => {
+    const input = $('[data-key="' + name + '"]');
+    const list = document.createElement('datalist');
+    list.id = 'study-' + name;
+    input.setAttribute('list', list.id);
+    input.placeholder = 'Choose or type a ' + name;
+    input.after(list);
+    const section = ['journey', 'courses', 'modules', 'lessons'][i];
+    const items = db.items.filter((item) => item.key && item.id.startsWith(section + '/'));
+    return { input, list, items };
+  });
+  function refresh() {
+    let parents;
+    for (const { input, list, items } of pickers) {
+      const visible = items.filter((item) => !parents || parents.has(item.parent));
+      list.replaceChildren(...visible.map((item) => new Option(item.title, item.key)));
+      parents = new Set(
+        visible.filter((item) => !input.value || item.key === input.value).map((item) => item.key),
+      );
+    }
+  }
+  pickers.forEach(({ input }, i) => {
+    input.oninput = () => {
+      const chosen = pickers[i].items.find((item) => item.key === input.value);
+      if (chosen) {
+        let parent = chosen.parent;
+        for (let p = i - 1; p >= 0 && parent; p--) {
+          pickers[p].input.value = parent;
+          parent = pickers[p].items.find((item) => item.key === parent)?.parent;
+        }
+        let key = chosen.key;
+        for (const child of pickers.slice(i + 1)) {
+          const record = child.items.find((item) => item.key === child.input.value);
+          if (record && record.parent !== key) child.input.value = '';
+          key = child.input.value;
+        }
+      }
+      refresh();
+    };
+  });
+  refresh();
   click('#record', async () => {
     await api('journal', {
       entry: Object.fromEntries(
