@@ -1,8 +1,14 @@
 {
   "name": "Pascal Gathungu",
+  "headline": "Network & Telecommunications Engineering",
   "publication": "Beyond the Packet",
-  "description": "Technical notes, practical labs and projects in network engineering, telecommunications and automation.",
-  "introduction": "I study networks and build tools to automate them. This is my collection of technical notes, practical labs, and projects in network engineering and telecommunications.",
+  "description": "Pascal Gathungu’s engineering notes, practical labs and projects in networking, telecommunications, automation and unified communications.",
+  "introduction": "Exploring network infrastructure, automation, unified communications and reliable engineering systems through continuous learning, practical experimentation and software development.",
   "email": "",
-  "profiles": []
+  "profiles": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/SirrPascal"
+    }
+  ]
 }

@@ -1,5 +1,11 @@
 # Engineering Hub release review
 
+## v1.0.0 handover
+
+See the [release notes](releases/v1.0.0.md) and [operating guide](daily-use.md). The owner reported all twelve acceptance tests passed. The approved profile and public library are in the release branch. Protected main requires pull requests and a successful check. GitHub Pages is configured for Actions with protected branches, owner review and administrator bypass disabled. Verify the exact merged revision and live deployment in [Actions](https://github.com/SirrPascal/knowledge-base/actions/workflows/checks.yml). Off-device backup and recovery remain open. These controls supersede the historical candidate status below.
+
+## RC3 assessment at the time of review
+
 14 December 2026 · 1.0.0-rc.3 · **Conditionally ready for owner review**. Public deployment remains on hold. See [architecture](architecture.md), [threat model](security.md), [operations and rollback](operations.md) and [publication policy](publication.md).
 
 See the [RC3 implementation report, risk classification and owner checklist](releases/v1.0.0-rc.3.md). Verification is complete for the tested local workflows. Production activation is blocked pending repository protections and owner approval.

@@ -1,5 +1,9 @@
 # Engineering Hub changes
 
+## 1.0.0
+
+Finalized the approved public identity and GitHub contact, verified the library and prepared protected Pages publication. See [release notes](docs/releases/v1.0.0.md) and [daily operations](docs/daily-use.md).
+
 ## 1.0.0-rc.3
 
 The [candidate report](docs/releases/v1.0.0-rc.3.md) covers the public history review, exact-digest lab recovery, study journal suggestions, worked toolbox results and end-to-end privacy rehearsal. Manual deployment now checks owner identity, branch and environment protections, the reviewed URL and revision, and the static files before upload. No stable release or deployment.

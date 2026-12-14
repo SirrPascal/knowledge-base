@@ -1,10 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, globSync } from 'node:fs';
 import { parse } from 'yaml';
+import profile from '../../src/config/profile.json' with { type: 'json' };
 import { AxeBuilder } from '@axe-core/playwright';
 
 test('navigate from a topic to a note, exercise, case study and tag', async ({ page }) => {
   await page.goto('./');
+  await expect(page.locator('main .headline')).toHaveText(profile.headline);
+  for (const { url } of profile.profiles)
+    await expect(page.locator('main a[rel=me][href="' + url + '"]')).toBeVisible();
   await page.getByText('Explore knowledge').click();
   await page.getByRole('link', { name: 'Network Engineering', exact: true }).click();
   await page.getByText('Routing and Switching', { exact: true }).first().click();
@@ -61,7 +65,17 @@ test('theme persistence, MDX, code copy and link copy', async ({ page, context }
 });
 test('mobile menu and documentation disclosures', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(/\.woff2$/, (route) => route.abort());
   await page.goto('./');
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await page
+    .locator('h1')
+    .evaluate(
+      (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+    );
+  expect(lines).toBeLessThan(1.1);
+  await page.unroute(/\.woff2$/);
+  await page.reload();
   await page.locator('#menu').click();
   await page.getByRole('navigation', { name: 'Main' }).getByText('Knowledge').click();
   await page.getByRole('link', { name: 'Python', exact: true }).click();

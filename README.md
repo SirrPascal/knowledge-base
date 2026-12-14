@@ -2,6 +2,8 @@
 
 A static engineering portfolio, knowledge library, learning journal and publication. TypeScript and Astro render local Markdown and MDX into ordinary HTML. The production search index, fonts, diagrams, previews and feeds are served with the site.
 
+[Engineering Hub](https://sirrpascal.github.io/knowledge-base/) · [Daily operating guide](docs/daily-use.md) · [v1.0.0 release notes](docs/releases/v1.0.0.md)
+
 ## Start writing
 
 Run `npm run studio` after `npm ci` for the [local authoring Studio](docs/releases/v0.3.md). Drafts and journal entries stay on this Mac. [Release history](CHANGELOG.md) includes learning, authoring and operating guides.
@@ -51,7 +53,7 @@ Rebuild with the actual address before publishing. Only `dist/` is deployable. K
 
 ## Project map
 
-See the [RC3 verification report and owner checklist](docs/releases/v1.0.0-rc.3.md). Start with [release readiness](docs/readiness.md) and the [operations guide](docs/operations.md) before any rollout.
+See the [historical RC3 verification report and owner checklist](docs/releases/v1.0.0-rc.3.md). Start with [release readiness](docs/readiness.md) and the [operations guide](docs/operations.md) before any rollout.
 
 - [Phase 1 results and local screenshots](docs/implementation.md)
 - [Product requirements and roadmap](docs/product.md)
