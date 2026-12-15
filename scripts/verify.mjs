@@ -41,7 +41,10 @@ for (const f of html) {
   assert.equal($('h1').length, 1, f);
   assert.equal($('link[rel=canonical]').attr('href'), here.href, f);
   assert.equal($('meta[property="og:url"]').attr('content'), here.href, f);
-  assert(urls.has(here.href), 'Missing in sitemap ' + here);
+  if (f === '404.html') {
+    assert(!urls.has(here.href), 'Error page must not appear in sitemap');
+    assert.equal($('meta[name=robots]').attr('content'), 'noindex,nofollow');
+  } else assert(urls.has(here.href), 'Missing in sitemap ' + here);
   assert($('meta[name=description]').attr('content'));
   for (const field of ['title', 'description', 'image'])
     assert($('meta[property="og:' + field + '"]').attr('content'));

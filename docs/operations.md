@@ -44,39 +44,42 @@ Run npm run rehearse from a clean checkout. It verifies a knowledge note, lesson
 5. If checks fail, stop further rollout. Rebuild the prior approved revision in isolation and verify it with the same SITE_URL. Restore the approved artifact via the host or revert the regression through a new reviewed commit on main and repeat the authorized workflow. Do not rewrite history. For host failure preserve the artifact, verify the provider status and get approval before moving domain or hosting.
 6. For accidental private publication, contain access, revoke affected credentials, identify scope including Git, artifacts, caches and search indexes, notify the owner, request provider assistance where necessary and verify removal. A later deletion commit alone cannot remove historical data.
 
-### Cloudflare Workers static assets
+### Cloudflare Pages production
 
-The repository also supports [Workers static assets](https://developers.cloudflare.com/workers/static-assets/) through `wrangler.jsonc`. The pinned local Wrangler deploys only `dist/`. Astro remains static; no Worker entry point or Cloudflare adapter is required. The existing GitHub Pages workflow remains available.
+The production site is [Engineering Hub](https://sirrpascal.pages.dev/), a static Cloudflare Pages project named `sirrpascal`. The root `wrangler.jsonc` sets `pages_build_output_dir` to `./dist`. No Astro adapter, Pages Functions or server rendering is used. The separate Worker named `sirrpascal` is not a deployment target for this repository.
 
-The explicit configuration prevents [Wrangler automatic framework configuration](https://developers.cloudflare.com/workers/framework-guides/automatic-configuration/). There is deliberately no `build.command`: Workers Builds runs the existing build pipeline once, then Wrangler consumes its output. Do not run `wrangler setup` or add an Astro adapter for this target.
-
-The reported `public/.assetsignore` failure comes from the scanner's hidden-public-path rule, even when the file contains only harmless exclusions. This static deployment does not need that file. The scanner remains unchanged and continues rejecting it and other hidden public files. If a previous automatic setup left one behind, inspect its contents and the other generated changes, then remove only the confirmed generated files from that attempt. Do not whitelist hidden files or ignore scanner failures.
-
-After Pascal approves the destination and release, use these [Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/):
-
-| Setting | Value |
-| --- | --- |
-| Worker name | `knowledge-base`, matching `wrangler.jsonc` |
-| Root directory | Repository root |
-| Dependency installation | `npm ci` with development dependencies included |
-| Build command | `npm run build` |
-| Deploy command | `npx wrangler deploy` |
-| Static assets | `./dist`, set in `wrangler.jsonc` |
-| Build variable `NODE_VERSION` | `24` |
-| Build variable `SITE_URL` | Approved canonical HTTPS origin with trailing slash |
-
-This Workers configuration serves at the origin root. Use a root `SITE_URL` for it; the `/knowledge-base/` example for GitHub Pages is a different hosting target. `SITE_URL` must be present during the Astro build so RSS, sitemap, canonical links and social metadata use the final address. A Wrangler runtime variable cannot change already generated HTML. Confirm the connected Worker name matches before deployment. Build settings and account permissions are managed in Cloudflare, not by this configuration file.
-
-For a local rehearsal using a reserved test origin:
+Use Node 24 and the pinned Wrangler dependency. The Pages project uses Direct Upload and production branch `main`; its build-time `SITE_URL` is `https://sirrpascal.pages.dev/`. Direct Upload builds locally, so the npm commands below also set that exact URL. Runtime variables cannot rewrite canonical URLs, RSS, sitemap or social metadata in existing HTML.
 
 ```sh
 npm ci
 npx playwright install chromium
-SITE_URL=https://example.invalid/ npm run verify
-WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run
+npm run verify:pages
+npx wrangler pages deploy --force --project-name sirrpascal --branch main
 ```
 
-Rebuild and verify with the approved address before publishing. The dry run validates configuration without uploading or proving live routing, account permissions or domain setup. It does not rebuild `dist/`; never deploy stale output. Follow the approval and artifact-review steps above, and review Cloudflare's production and preview triggers before pushing because a connected Workers Builds project can publish automatically. After an authorized deployment, check deep links, 404 responses, Pagefind search, RSS, sitemap and social metadata on the actual hostname.
+`npm run deploy:pages` rebuilds with the approved URL, including scanning and output verification, then uploads the result. Run the full verification suite before release. Upload only `dist/`; no private Studio data or credentials belong in the artifact.
+
+The pinned Wrangler can silently delegate creation of a new static Pages project to Workers when used by an agent. Always use the Pages API or `wrangler pages project create sirrpascal --production-branch main --force` when provisioning, and explicitly select Pages with `--force` when deploying. This flag selects the Pages platform; it is unrelated to a Git force-push. Check the returned project subdomain is exactly `sirrpascal.pages.dev` before uploading. Stop if it differs. Do not run bare `wrangler deploy` for the site. Regression coverage checks that the root Pages configuration cannot supply an entry point for a Workers deployment, including when a CI Worker-name override is present.
+
+A generated `404.html` prevents Pages from treating missing paths as a single-page application. The page uses the shared shell, has noindex metadata, and is excluded from the sitemap and Pagefind. Hidden public files, including `.assetsignore`, remain prohibited by the scanner.
+
+### Old Engineering Hub address
+
+After the Pages deployment passes live validation, `deploy/legacy-redirect/wrangler.jsonc` targets only the old `knowledge-base` Worker. Its small redirect handler returns HTTP 301 to `https://sirrpascal.pages.dev`, preserving the path and query string, including repeated and encoded query parameters. It contains no site content or private data. The existing `sirrpascal` Worker and account subdomain must remain unchanged.
+
+```sh
+npx wrangler deploy --config deploy/legacy-redirect/wrangler.jsonc --dry-run
+# Only after the new Pages site passes production validation:
+npx wrangler deploy --config deploy/legacy-redirect/wrangler.jsonc --no-autoconfig
+```
+
+Run this cutover locally, never from an unrelated Workers Builds pipeline. Stop if `WRANGLER_CI_OVERRIDE_NAME` or `WRANGLER_CI_MATCH_TAG` is set: CI can override the target Worker. Verify redirects with automatic following disabled, including `/journey/?source=old&tag=a&tag=b`. Keep the prior `knowledge-base` version recorded for rollback. Do not redirect the old site before the new one is verified.
+
+### Git synchronization and deployment isolation
+
+The repository's `main` branch requires a pull request and the `check` status check. Push a feature branch and use the protected PR workflow; never force-push or disable required checks. The GitHub workflow checks commits and PRs, and its optional GitHub Pages release remains a separate manual action. Cloudflare Pages Direct Upload does not connect this repository to the existing `sirrpascal` Worker. Do not change that Worker's Git integration or deployment configuration. Review any external Workers Builds triggers before enabling a new automatic release pipeline; API access may require additional Builds permissions.
+
+After release, verify the actual HTTPS hostname, home and nested navigation, search, calculators, both themes, phone/tablet/desktop layouts, RSS, sitemap, social metadata, private-path exclusions and real 404 responses. Check that the old Engineering Hub URLs redirect only after these checks pass.
 
 ## Maintenance
 

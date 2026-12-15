@@ -4,6 +4,15 @@ import { parse } from 'yaml';
 import profile from '../../src/config/profile.json' with { type: 'json' };
 import { AxeBuilder } from '@axe-core/playwright';
 
+test('missing pages return a real 404 with a route back home', async ({ page }) => {
+  const response = await page.goto('missing-public-page/');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('Page not found');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex,nofollow');
+  await page.getByRole('link', { name: 'Return to the Engineering Hub' }).click();
+  await expect(page.locator('main .headline')).toHaveText(profile.headline);
+});
+
 test('navigate from a topic to a note, exercise, case study and tag', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('main .headline')).toHaveText(profile.headline);

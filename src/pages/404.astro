@@ -1,0 +1,20 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { url } from '../lib/urls';
+---
+
+<Shell
+  title="Page not found"
+  description="This page could not be found. Return to the Engineering Hub to continue exploring."
+  canonicalPath={url('404.html')}
+  noindex
+>
+  <div class="wrap">
+    <p class="eyebrow">404</p>
+    <h1>Page not found</h1>
+    <p>The address may have changed, or the page is not available.</p>
+    <a class="btn" href={url()}>
+      Return to the Engineering Hub
+    </a>
+  </div>
+</Shell>

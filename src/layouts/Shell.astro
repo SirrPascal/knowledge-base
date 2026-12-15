@@ -12,6 +12,8 @@ interface Props {
   article?: { published: Date; updated: Date };
   cover?: string;
   draft?: boolean;
+  noindex?: boolean;
+  canonicalPath?: string;
 }
 const {
   title,
@@ -19,9 +21,11 @@ const {
   article,
   cover = 'social.png',
   draft = false,
+  noindex = false,
+  canonicalPath = Astro.url.pathname,
 } = Astro.props;
 const site = Astro.site!;
-const canonical = new URL(Astro.url.pathname, site);
+const canonical = new URL(canonicalPath, site);
 const image = new URL(url(cover), site);
 const heading =
   title === profile.name ? title + ' — ' + profile.publication : title + ' — ' + profile.name;
@@ -53,7 +57,7 @@ const schema = article && {
     <title>{heading}</title>
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
-    {(draft || import.meta.env.DEV) && <meta name="robots" content="noindex,nofollow" />}
+    {(draft || noindex || import.meta.env.DEV) && <meta name="robots" content="noindex,nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={url('mark.svg')} />
     <link

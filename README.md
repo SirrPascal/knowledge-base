@@ -2,7 +2,7 @@
 
 A static engineering portfolio, knowledge library, learning journal and publication. TypeScript and Astro render local Markdown and MDX into ordinary HTML. The production search index, fonts, diagrams, previews and feeds are served with the site.
 
-[Engineering Hub](https://sirrpascal.github.io/knowledge-base/) · [Daily operating guide](docs/daily-use.md) · [v1.0.0 release notes](docs/releases/v1.0.0.md)
+[Engineering Hub](https://sirrpascal.pages.dev/) · [Daily operating guide](docs/daily-use.md) · [v1.0.0 release notes](docs/releases/v1.0.0.md)
 
 ## Start writing
 
@@ -51,7 +51,7 @@ SITE_URL=https://example.invalid/knowledge-base/ npm run verify
 
 Rebuild with the actual address before publishing. Only `dist/` is deployable. Keep the source repository private if it contains unpublished writing. The GitHub Actions workflow checks pushes and pull requests. After approving a repository and address, select GitHub Actions for Pages, set the repository variable `SITE_URL`, then manually run the workflow on `main` with **deploy** checked and the approved URL and full commit SHA entered. Normal pushes do not deploy. Review the [release procedure](docs/publication.md).
 
-For Cloudflare Workers, `wrangler.jsonc` serves the static `dist/` output using the pinned Wrangler dependency. Build with the approved root `SITE_URL`, then validate locally with `npx wrangler deploy --dry-run`. See the [Cloudflare settings and release procedure](docs/operations.md#cloudflare-workers-static-assets); publishing and pushing require Pascal's approval.
+Cloudflare Pages serves the production site at `https://sirrpascal.pages.dev/`. Run `npm run verify:pages` to validate with the production URL, then `npm run deploy:pages` for an authorized release. The root Wrangler configuration targets Pages; the old `knowledge-base` Worker has a separate redirect configuration. See the [Cloudflare release procedure](docs/operations.md#cloudflare-pages-production). Publishing and pushing require Pascal's approval.
 
 ## Project map
 

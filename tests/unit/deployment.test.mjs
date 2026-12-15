@@ -1,17 +1,48 @@
 import { expect, it } from 'vitest';
 import { authorize, checkProtection, treeDigest } from '../../scripts/release.mjs';
+import legacyRedirect from '../../deploy/legacy-redirect/redirect.mjs';
 
-it('deploys static assets without automatic Astro configuration or a second build', async () => {
+it('permanently redirects the old site while preserving paths and query parameters', () => {
+  for (const path of [
+    '/',
+    '/journey/',
+    '/knowledge/python-formatted-strings/?q=network%20tools&tag=a&tag=b',
+    '/labs/a%2Fb/?return=https%3A%2F%2Fexample.invalid%2F&empty=',
+    '//example.invalid/path?x=1',
+  ]) {
+    const request = new Request('https://knowledge-base.gathungupascal19.workers.dev' + path);
+    const response = legacyRedirect.fetch(request);
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe('https://sirrpascal.pages.dev' + path);
+    expect(response.body).toBeNull();
+  }
+});
+
+it('targets only knowledge-base when deploying the legacy redirect', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { parseConfigFileTextToJson } = await import('typescript');
+  const path = 'deploy/legacy-redirect/wrangler.jsonc';
+  const { config, error } = parseConfigFileTextToJson(path, readFileSync(path, 'utf8'));
+  expect(error).toBeUndefined();
+  expect(config.name).toBe('knowledge-base');
+  expect(config.main).toBe('./redirect.mjs');
+  expect(config.routes).toBeUndefined();
+  expect(config.assets).toBeUndefined();
+});
+
+it('rejects Workers deployment of the Pages site without changing Astro sources', async () => {
   const { mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } =
     await import('node:fs');
-  const { execFileSync } = await import('node:child_process');
+  const { spawnSync } = await import('node:child_process');
   const { tmpdir } = await import('node:os');
   const { join, resolve } = await import('node:path');
   const { parseConfigFileTextToJson } = await import('typescript');
   const config = readFileSync('wrangler.jsonc', 'utf8');
   const { config: settings, error } = parseConfigFileTextToJson('wrangler.jsonc', config);
   expect(error).toBeUndefined();
-  expect(settings.assets.directory).toBe('./dist');
+  expect(settings.name).toBe('sirrpascal');
+  expect(settings.pages_build_output_dir).toBe('./dist');
+  expect(settings.assets).toBeUndefined();
   expect(settings.main).toBeUndefined();
   expect(settings.build).toBeUndefined();
   const root = mkdtempSync(join(tmpdir(), 'hub-workers-'));
@@ -33,7 +64,7 @@ it('deploys static assets without automatic Astro configuration or a second buil
     mkdirSync(join(root, 'public'));
     mkdirSync(join(root, 'dist'));
     writeFileSync(join(root, 'dist/index.html'), '<!doctype html><title>Static fixture</title>');
-    const output = execFileSync(
+    const result = spawnSync(
       process.execPath,
       [resolve('node_modules/wrangler/bin/wrangler.js'), 'deploy', '--dry-run'],
       {
@@ -41,6 +72,7 @@ it('deploys static assets without automatic Astro configuration or a second buil
         env: {
           ...env,
           CI: 'true',
+          WRANGLER_CI_OVERRIDE_NAME: 'sirrpascal',
           WRANGLER_SEND_METRICS: 'false',
           WRANGLER_LOG_PATH: join(root, 'wrangler.log'),
         },
@@ -49,8 +81,9 @@ it('deploys static assets without automatic Astro configuration or a second buil
         timeout: 20000,
       },
     );
-    expect(output).toContain('--dry-run: exiting now.');
-    expect(output).not.toMatch(/\[custom build\]|automatically configuri/i);
+    expect(result.status).not.toBe(0);
+    expect(result.stdout + result.stderr).toMatch(/Missing entry-point/);
+    expect(result.stdout + result.stderr).not.toMatch(/\[custom build\]|automatically configuri/i);
     for (const [file, contents] of Object.entries(files))
       expect(readFileSync(join(root, file), 'utf8')).toBe(contents);
     expect(readdirSync(join(root, 'public'))).toEqual([]);
