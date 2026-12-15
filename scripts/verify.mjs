@@ -10,6 +10,9 @@ import assert from 'node:assert/strict';
 const site = new URL(process.env.SITE_URL || 'http://localhost:4321/');
 if (!site.pathname.endsWith('/')) site.pathname += '/';
 const read = (file) => readFileSync(join('dist', file), 'utf8');
+const workspaceHashes = new Set(
+  JSON.parse(read('protocol-discovery.json')).map((record) => record.path.split('#')[1]),
+);
 const social = new Set();
 assert.deepEqual(JSON.parse(read('local-search.json')), []);
 const files = readdirSync('dist', { recursive: true });
@@ -78,7 +81,8 @@ for (const [from, link] of links) {
   assert(existsSync(join('dist', path)), 'Broken link ' + link + ' on ' + from);
   if (link.hash && anchors.has(path))
     assert(
-      anchors.get(path).has(decodeURIComponent(link.hash.slice(1))),
+      anchors.get(path).has(decodeURIComponent(link.hash.slice(1))) ||
+        (path === 'protocol-explorer/index.html' && workspaceHashes.has(link.hash.slice(1))),
       'Missing anchor ' + link + ' on ' + from,
     );
 }

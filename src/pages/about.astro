@@ -1,17 +1,44 @@
 ---
 import Index from '../layouts/Index.astro';
+import CredentialList from '../components/CredentialList.astro';
+import Profiles from '../components/Profiles.astro';
 import { Content } from '../content/about.md';
-import { url } from '../lib/urls';
+import { slugify } from '../lib/urls';
+import { month } from '../lib/profile';
 import profile from '../config/profile.json';
 import '../styles/prose.css';
 ---
 
 <Index title={'About ' + profile.name} description={profile.introduction}>
-  <div class="prose">
+  <div class="prose" data-pagefind-body>
+    <span class="meta" data-pagefind-meta="section" data-pagefind-filter="section">
+      Profile
+    </span>
+    <h2>Technical focus</h2>
+    <p>{profile.focus.join(' · ')}</p>
+    <h2>Experience</h2>
+    {profile.experience.map((role) => (
+      <section id={slugify(role.employer + '-' + role.title)}>
+        <h3>{role.title}</h3>
+        <p>
+          {role.employer} · {month(role.start)} – {role.end ? month(role.end) : 'Present'}
+        </p>
+        <p>{role.summary}</p>
+      </section>
+    ))}
+    <h2 id="education">Education</h2>
+    <p>
+      {profile.education.degree}, {profile.education.institution}, {month(profile.education.start)}{' '}
+      – {month(profile.education.end)}. Graduated {month(profile.education.graduated)}.
+    </p>
+    <h2 id="credentials">Certifications and training</h2>
+    <CredentialList />
     <Content />
-  </div>
-  <div class="group chips">
-    <a href={url('journey/')}>Learning journey</a>
-    <a href={url('contact/')}>Contact</a>
+    <h2>Current studies</h2>
+    <p>{profile.interests.join(' · ')}</p>
+    <h2>Professional links</h2>
+    <div class="chips">
+      <Profiles />
+    </div>
   </div>
 </Index>

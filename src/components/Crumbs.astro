@@ -1,18 +1,42 @@
 ---
 import ChevronRight from '@lucide/astro/icons/chevron-right';
 import { url } from '../lib/urls';
+import { primary, sectionFor } from '../lib/navigation';
 interface Props {
   items: [string, string?][];
 }
+const section = sectionFor(Astro.url.pathname.slice(url().length));
+const owner = primary.find((group) => group.entries.some((entry) => entry === section));
+const chain: [string, string?][] = [
+  ['Home', ''],
+  ...(owner && owner.entries.length > 1 ? [[owner.name] as [string]] : []),
+  ...Astro.props.items,
+];
+const compact = chain.length > 4;
 ---
 
 <nav aria-label="Breadcrumb" class="inline">
-  <a href={url()}>Home</a>
-  {Astro.props.items.map(([name, path]) => (
-    <>
-      <ChevronRight size={14} />
-      {path ? <a href={url(path)}>{name}</a> : <span aria-current="page">{name}</span>}
-    </>
+  {compact && (
+    <details class="earlier">
+      <summary>Earlier pages</summary>
+      <div>
+        {chain
+          .slice(0, -2)
+          .map(([label, path]) =>
+            path === undefined ? <span>{label}</span> : <a href={url(path)}>{label}</a>,
+          )}
+      </div>
+    </details>
+  )}
+  {chain.map(([label, path], i) => (
+    <span class:list={['crumb', { fold: compact && i < chain.length - 2 }]}>
+      {i > 0 && <ChevronRight size={14} />}
+      {path !== undefined ? (
+        <a href={url(path)}>{label}</a>
+      ) : (
+        <span aria-current={i === chain.length - 1 ? 'page' : undefined}>{label}</span>
+      )}
+    </span>
   ))}
 </nav>
 <style>
@@ -23,8 +47,39 @@ interface Props {
     gap: 0.45rem;
     line-height: 1.45;
   }
-  span {
-    color: var(--copy);
+  .crumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
     overflow-wrap: anywhere;
+  }
+  .crumb svg {
+    flex: none;
+  }
+  .earlier {
+    display: none;
+  }
+  @media (max-width: 600px) {
+    .fold {
+      display: none;
+    }
+    .earlier {
+      display: block;
+      position: relative;
+    }
+    summary {
+      cursor: pointer;
+    }
+    .earlier div {
+      position: absolute;
+      z-index: 2;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 0.75rem;
+      min-width: 11rem;
+      display: grid;
+      gap: 0.75rem;
+    }
   }
 </style>

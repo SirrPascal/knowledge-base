@@ -1,0 +1,142 @@
+---
+import type { ProtocolId } from '../protocols/model';
+const { id } = Astro.props as { id: ProtocolId };
+---
+
+<section class="player" data-protocol={id} aria-label="Protocol simulation" data-pagefind-ignore>
+  <p>
+    <strong>Local educational model.</strong> Synthetic events, not a packet capture or device
+    emulator. No network traffic is sent. Times are illustrative. Headers are selected fields, not
+    complete wire packets.
+  </p>
+  <div class="controls">
+    <label>
+      Scenario{' '}
+      <select data-scenario aria-label="Scenario">
+        <option value="normal">Successful communication</option>
+        <option value="failure">{id === 'tcp' ? 'Drop first SYN' : 'No ARP reply'}</option>
+      </select>
+    </label>
+    {id === 'tcp' && (
+      <label>
+        Initial sequence number{' '}
+        <input data-sequence type="number" min="0" max="4294967295" step="1" value="1000" />
+      </label>
+    )}
+    <label>
+      Playback speed{' '}
+      <select data-speed aria-label="Playback speed">
+        <option value="1500">Slow</option>
+        <option value="800" selected>
+          Normal
+        </option>
+        <option value="300">Fast</option>
+      </select>
+    </label>
+  </div>
+  <p data-error role="alert"></p>
+  <div class="controls">
+    <button data-action="previous">Previous</button>
+    <button data-action="play">Play</button>
+    <button data-action="next">Next</button>
+    <button data-action="reset">Reset</button>
+  </div>
+  <svg viewBox="0 0 600 100" role="img" aria-label="Selected packet direction" class="diagram">
+    <text x="20" y="25" data-from></text>
+    <text x="400" y="25" data-to></text>
+    <path d="M30 55 H550 l-12 -8 m12 8 l-12 8" fill="none" stroke="currentColor" stroke-width="2" />
+    <circle cx="30" cy="55" r="7" fill="currentColor" />
+  </svg>
+  <div aria-live="polite" aria-atomic="true">
+    <h3 data-step></h3>
+    <p data-state></p>
+    <p data-explanation></p>
+  </div>
+  <h3>Packet fields</h3>
+  <div data-fields></div>
+  <h3>Event timeline</h3>
+  <ol data-events></ol>
+  <noscript>
+    Enable JavaScript to run the local simulation. The lesson and references remain available below.
+  </noscript>
+</section>
+<script>
+  import '../protocols/client';
+</script>
+<style>
+  .player {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: clamp(1rem, 3vw, 2rem);
+    background: var(--surface);
+    margin: 2rem 0;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  label {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 100%;
+  }
+  input,
+  select,
+  button {
+    font: inherit;
+    padding: 0.55rem;
+    border: 1px solid var(--strong);
+    border-radius: var(--small);
+    background: var(--canvas);
+    color: var(--ink);
+    max-width: 100%;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .diagram {
+    width: 100%;
+    color: var(--accent);
+    margin: 1rem 0;
+  }
+  .diagram text {
+    fill: var(--ink);
+    font-size: 18px;
+  }
+  .player :global(details) {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .player :global(summary) {
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .player :global(li) {
+    margin: 0.4rem 0;
+  }
+  h3 {
+    margin: 1.2rem 0 0.5rem;
+  }
+  p {
+    line-height: 1.7;
+  }
+  .player[data-playing='true'] circle {
+    animation: travel 1.5s linear infinite;
+  }
+  @keyframes travel {
+    to {
+      transform: translateX(520px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .player[data-playing='true'] circle {
+      animation: none;
+    }
+  }
+</style>

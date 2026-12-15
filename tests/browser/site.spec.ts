@@ -86,6 +86,7 @@ test('mobile menu and documentation disclosures', async ({ page }) => {
   await page.unroute(/\.woff2$/);
   await page.reload();
   await page.locator('#menu').click();
+  await page.locator('#nav summary').filter({ hasText: 'Learn' }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByText('Knowledge').click();
   await page.getByRole('link', { name: 'Python', exact: true }).click();
   await page.getByText('Python formatted strings', { exact: true }).click();
@@ -135,6 +136,7 @@ test('draft articles absent in public responses', async ({ page, request }) => {
 const routes = [
   './',
   'knowledge/',
+  'knowledge/domains/telecommunications/',
   'knowledge/python-formatted-strings/',
   'labs/basic-routing-switching/',
   'projects/packet-tracer-lab-generator/',

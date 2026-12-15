@@ -1,0 +1,62 @@
+---
+import { catalog, pathOf } from '../lib/catalog';
+import { learningLinks } from '../lib/protocol-links';
+import { url } from '../lib/urls';
+interface Props {
+  subject: string;
+  published?: ReadonlyMap<string, { path: string; title: string }>;
+}
+const { subject } = Astro.props;
+const published =
+  Astro.props.published ??
+  new Map(
+    (await catalog()).all
+      .filter((e) => !e.data.draft && e.data.visibility === 'public')
+      .map((e) => [e.data.key, { title: e.data.title, path: pathOf(e) }]),
+  );
+const links = learningLinks(subject, published).filter(
+  (item) =>
+    url(item.path) !== Astro.url.pathname &&
+    !(Astro.url.pathname === url('protocol-explorer/') && item.stage === 'Visualize'),
+);
+---
+
+{links.length > 0 && (
+  <nav aria-label={subject.toUpperCase() + ' learning path'} class="learning-path">
+    <h2>{subject.toUpperCase()} learning path</h2>
+    <ul>
+      {links.map((link) => (
+        <li>
+          <span>{link.stage}</span>
+          <a class="text-link" href={url(link.path)}>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+<style>
+  .learning-path {
+    margin-block: 2rem;
+  }
+  h2 {
+    margin-bottom: 0.8rem;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  span {
+    font-size: var(--sm);
+    min-width: 5.5rem;
+    color: var(--muted);
+  }
+</style>

@@ -16,6 +16,7 @@ test('publication, archive, RSS and editorial workspace remain separate', async 
   await page.locator('#memo').fill('Synthetic research task');
   await page.locator('#logEvent').click();
   await expect(page.getByText('Synthetic research task')).toBeVisible();
+  await page.locator('#social').selectOption({ label: 'Synthetic test article' });
   await page.locator('#previewPost').click();
   await expect(page.locator('#caption')).toHaveValue(/Synthetic test article/);
 });

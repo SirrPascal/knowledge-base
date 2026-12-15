@@ -17,7 +17,7 @@
     "studio": "node --env-file-if-exists=.env.studio studio/server.mjs",
     "dev": "astro dev",
     "drafts": "SHOW_DRAFTS=true astro dev --port 4322",
-    "build": "npm run scan && astro build && pagefind --site dist && node scripts/verify.mjs",
+    "build": "npm run scan && astro build && node scripts/index-search.mjs && node scripts/verify.mjs",
     "preview": "astro preview",
     "build:pages": "SITE_URL=https://sirrpascal.pages.dev/ npm run build",
     "verify:pages": "SITE_URL=https://sirrpascal.pages.dev/ npm run verify",
@@ -51,7 +51,8 @@
     "katex": "^0.19.1",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -62,6 +63,7 @@
     "@codemirror/view": "^6.44.3",
     "@playwright/test": "^1.66.0",
     "@types/node": "^24.0.0",
+    "@types/three": "0.187.0",
     "cheerio": "^1.2.0",
     "codemirror": "^6.0.2",
     "esbuild": "^0.28.2",

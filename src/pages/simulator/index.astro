@@ -1,0 +1,55 @@
+---
+import Index from '../../layouts/Index.astro';
+import { sections } from '../../lib/navigation';
+import { exchanges, workspacePath } from '../../lib/protocol-links';
+import { scenarios } from '../../explorer/scenarios';
+import { url } from '../../lib/urls';
+---
+
+<Index
+  title={sections.simulator[0]}
+  description="Choose a fault to investigate. Follow the packet trace, test a diagnosis and compare the corrected exchange."
+>
+  {exchanges.map((lesson) => {
+    const matches = scenarios.filter((s) => s.lessons.includes(lesson.id));
+    return (
+      matches.length > 0 && (
+        <section>
+          <h2>{lesson.name}</h2>
+          <ul>
+            {matches.map((s) => (
+              <li>
+                <a class="text-link" href={url(workspacePath(lesson.id, s.id))}>
+                  {s.title}
+                </a>
+                <p>{s.symptom}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    );
+  })}
+  <p>
+    <a class="text-link" href={url('protocols/')}>
+      Read the foundational protocol guides
+    </a>
+  </p>
+</Index>
+<style>
+  section {
+    padding: 1rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    margin: 0.75rem 0;
+  }
+  p {
+    line-height: 1.6;
+    max-width: var(--measure);
+  }
+</style>

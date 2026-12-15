@@ -3,6 +3,8 @@ import { seriesOf } from '../lib/publication';
 import { registry } from '../tools/registry';
 import Curriculum from '../components/Curriculum.astro';
 import { learningKinds, ancestors, branch } from '../lib/learning';
+import LearningLinks from '../components/LearningLinks.astro';
+import { relatedActivities } from '../lib/protocol-links';
 import Shell from './Shell.astro';
 import Crumbs from '../components/Crumbs.astro';
 import LibraryNav from '../components/LibraryNav.astro';
@@ -44,10 +46,13 @@ const tools = blog
       return item;
     })
   : [];
+import { sectionFor, sections } from '../lib/navigation';
 const crumbs: [string, string?][] = [
-  learningKinds.includes(kind) || kind === 'milestones'
-    ? ['Learning journey', 'journey/']
-    : [label, kind + '/'],
+  sectionFor(kind) === sections.courses
+    ? [...sections.courses]
+    : learningKinds.includes(kind) || kind === 'milestones'
+      ? ['Learning journey', 'journey/']
+      : [label, kind + '/'],
 ];
 let item: Entry | undefined = entry;
 const lineage: Entry[] = [];
@@ -55,7 +60,9 @@ while (item && 'parent' in item.data) {
   item = library.byKey.get(item.data.parent);
   if (item) lineage.unshift(item);
 }
-for (const a of lineage) crumbs.push([a.data.title, pathOf(a)]);
+for (const a of lineage)
+  if (sectionFor(kind) !== sections.courses || a.collection !== 'journey')
+    crumbs.push([a.data.title, pathOf(a)]);
 if (docs)
   crumbs.push(
     [domains[d.domain]!, domainPath(d.domain)],
@@ -288,6 +295,11 @@ const cover =
             </nav>
           )}
         </div>
+        {Object.entries(relatedActivities)
+          .filter(([, activity]) => activity.lab === d.key || activity.assessment === d.key)
+          .map(([id]) => (
+            <LearningLinks subject={id} />
+          ))}
       </article>
       {toc && (docs || guided) && (
         <aside class="desktop rail">

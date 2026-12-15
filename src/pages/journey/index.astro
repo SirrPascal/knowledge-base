@@ -1,19 +1,51 @@
 ---
 import Index from '../../layouts/Index.astro';
+import profile from '../../config/profile.json';
+import { month } from '../../lib/profile';
 import Paths from '../../components/Paths.astro';
 import EntryList from '../../components/EntryList.astro';
 import { catalog, pathOf } from '../../lib/catalog';
 import { progress } from '../../lib/learning';
-import { url } from '../../lib/urls';
+import { url, slugify } from '../../lib/urls';
 const library = await catalog(),
   stats = progress(library.all);
+const dated = [
+  ...profile.credentials
+    .filter((c) => c.issued)
+    .map((c) => ({
+      date: c.issued!,
+      kind: c.category,
+      label: c.name,
+      path: 'about/#' + slugify(c.name),
+    })),
+  ...profile.experience.map((e) => ({
+    date: e.start,
+    kind: 'Started role',
+    label: e.title + ' · ' + e.employer,
+    path: 'about/#' + slugify(e.employer + '-' + e.title),
+  })),
+  {
+    date: profile.education.graduated,
+    kind: 'Graduation',
+    label: profile.education.degree,
+    path: 'about/#education',
+  },
+  ...library.posts
+    .filter((p) => !p.data.draft && p.data.visibility === 'public')
+    .map((p) => ({
+      date: p.data.published.toISOString().slice(0, 7),
+      kind: 'Published article',
+      label: p.data.title,
+      path: pathOf(p),
+    })),
+].sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 <Index
   title="Learning journey"
   description="Follow a course from the first concept to a practical check. Each milestone records a specific skill."
 >
-  <h2>Start a course</h2>
+  <h2 id="courses">Start a course</h2>
   {library.of('courses').map((c) => {
     const items = library.descendants(c.data.key),
       s = progress(items);
@@ -54,6 +86,22 @@ const library = await catalog(),
     <Paths {library} />
   </section>
   <section class="group">
+    <h2>Professional timeline</h2>
+    <ol class="timeline">
+      {dated.map((item) => (
+        <li>
+          <small>
+            {month(item.date)} · {item.kind}
+          </small>
+          <br />
+          <a class="text-link" href={url(item.path)}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section class="group">
     <h2>Recent milestones</h2>
     <EntryList entries={library.of('milestones')} compact />
   </section>
@@ -70,6 +118,14 @@ const library = await catalog(),
   </section>
 </Index>
 <style>
+  .timeline {
+    list-style: none;
+    padding: 0;
+  }
+  .timeline li {
+    border-top: 1px solid var(--rule);
+    padding: 0.7rem 0;
+  }
   .course {
     display: grid;
     grid-template-columns: 1fr 13rem;

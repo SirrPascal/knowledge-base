@@ -1,0 +1,38 @@
+---
+import { sections } from '../../lib/navigation';
+import Index from '../../layouts/Index.astro';
+import { protocols } from '../../protocols/model';
+import { url } from '../../lib/urls';
+---
+
+<Index
+  parents={[[...sections.guides]]}
+  title="Compare TCP and ARP"
+  description="Compare two protocols with different responsibilities. ARP resolves a local next hop; TCP establishes an end-to-end transport connection."
+>
+  {protocols.map((p) => (
+    <section>
+      <h2>
+        <a href={url(`protocols/${p.id}/`)}>{p.name}</a>
+      </h2>
+      <p>{p.layer}</p>
+      <p>{p.purpose}</p>
+      <p>{p.architecture}</p>
+    </section>
+  ))}
+  <p>
+    In an IPv4 Ethernet network, a host may need ARP before sending a TCP segment inside an IP
+    packet. TCP port numbers identify application endpoints; ARP has no ports. These lessons model
+    the exchanges separately.
+  </p>
+</Index>
+<style>
+  section {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  p {
+    max-width: var(--measure);
+    margin: 1rem 0;
+  }
+</style>

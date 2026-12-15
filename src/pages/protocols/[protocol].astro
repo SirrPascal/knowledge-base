@@ -1,0 +1,67 @@
+---
+import LearningLinks from '../../components/LearningLinks.astro';
+import { sections } from '../../lib/navigation';
+import Index from '../../layouts/Index.astro';
+import ProtocolPlayer from '../../components/ProtocolPlayer.astro';
+import { protocols } from '../../protocols/model';
+import { url } from '../../lib/urls';
+export function getStaticPaths() {
+  return protocols.map((p) => ({ params: { protocol: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+---
+
+<Index
+  title={`${p.id.toUpperCase()} — ${p.name}`}
+  description={p.purpose}
+  parents={[[...sections.guides]]}
+>
+  <div data-pagefind-body>
+    <span data-pagefind-meta="section" data-pagefind-filter="section">
+      Protocol guide
+    </span>
+    <meta data-pagefind-meta="description[content]" content={p.purpose} />
+    <p>{p.layer} · Beginner · Working simulation</p>
+    <h2>Architecture and scope</h2>
+    <p>{p.architecture}</p>
+    <p>
+      Prerequisites: distinguish an IP address from a MAC address and identify the local link. This
+      model assumes a single Ethernet link, fixed peers and no application data. It does not model
+      full protocol implementations, checksums, congestion control or all state transitions.
+    </p>
+    <ProtocolPlayer id={p.id} />
+    <h2>Practical lab</h2>
+    <p>{p.lab}</p>
+    <h2>Knowledge check</h2>
+    <p>{p.question}</p>
+    <details>
+      <summary>Reveal explanation</summary>
+      <p>{p.answer}</p>
+    </details>
+    <h2>Security considerations</h2>
+    <p>{p.security}</p>
+    <h2>Official reference</h2>
+    <p>
+      <a href={p.reference}>{p.id === 'tcp' ? 'RFC 9293 — TCP' : 'RFC 826 — ARP'}</a>
+    </p>
+    <LearningLinks subject={p.id} />
+    <p>
+      <a href={url('protocols/compare/')}>Compare protocol layers</a> ·{' '}
+      <a href={url('knowledge/')}>Knowledge base</a> · <a href={url('labs/')}>Engineering labs</a> ·{' '}
+      <a href={url('tools/')}>Networking tools</a>
+    </p>
+  </div>
+</Index>
+<style>
+  h2 {
+    margin: 2rem 0 0.7rem;
+  }
+  p {
+    max-width: var(--measure);
+    line-height: 1.75;
+    margin: 0.8rem 0;
+  }
+  summary {
+    cursor: pointer;
+  }
+</style>

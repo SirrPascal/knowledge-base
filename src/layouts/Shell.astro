@@ -2,12 +2,14 @@
 import '../styles/global.css';
 import profile from '../config/profile.json';
 import { url } from '../lib/urls';
+import { sections } from '../lib/navigation';
 import Header from '../components/Header.astro';
 import Search from '../components/Search.astro';
 import Profiles from '../components/Profiles.astro';
 import Rss from '@lucide/astro/icons/rss';
 interface Props {
   title: string;
+  workspace?: boolean;
   description?: string;
   article?: { published: Date; updated: Date };
   cover?: string;
@@ -17,6 +19,7 @@ interface Props {
 }
 const {
   title,
+  workspace = false,
   description = profile.description,
   article,
   cover = 'social.png',
@@ -29,17 +32,28 @@ const canonical = new URL(canonicalPath, site);
 const image = new URL(url(cover), site);
 const heading =
   title === profile.name ? title + ' — ' + profile.publication : title + ' — ' + profile.name;
-const schema = article && {
-  '@context': 'https://schema.org',
-  '@type': 'TechArticle',
-  headline: title,
-  description,
-  author: { '@type': 'Person', name: profile.name },
-  image: image.href,
-  url: canonical.href,
-  datePublished: article.published,
-  dateModified: article.updated,
+const person = {
+  '@type': 'Person',
+  '@id': new URL(url('about/'), site).href + '#person',
+  name: profile.name,
+  alternateName: profile.brand,
+  sameAs: profile.profiles.map((p) => p.url),
 };
+const schema = article
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'TechArticle',
+      headline: title,
+      description,
+      author: person,
+      image: image.href,
+      url: canonical.href,
+      datePublished: article.published,
+      dateModified: article.updated,
+    }
+  : Astro.url.pathname === url('about/')
+    ? { '@context': 'https://schema.org', ...person, url: canonical.href }
+    : undefined;
 ---
 
 <!doctype html>
@@ -90,26 +104,29 @@ const schema = article && {
     <a class="skip btn" href="#main">
       Skip to content
     </a>
-    <Header />
+    {!workspace && <Header />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="wrap">
-      <div>
-        <strong>{profile.name}</strong>
-        <p>{profile.publication}</p>
-      </div>
-      <nav aria-label="Footer" class="inline">
-        <a href={url('about/')}>About</a>
-        <a href={url('contact/')}>Contact</a>
-        <Profiles />
-        <a href={url('tags/')}>Tags</a>
-        <a href={url('rss.xml')}>
-          <Rss size={15} /> RSS
-        </a>
-      </nav>
-    </footer>
-    <Search />
+    {!workspace && (
+      <footer class="wrap">
+        <div>
+          <strong>{profile.name}</strong>
+          <p>{profile.brand} · Engineering Hub</p>
+        </div>
+        <nav aria-label="Footer" class="inline">
+          {[sections.about, sections.contact].map(([name, href]) => (
+            <a href={url(href)}>{name}</a>
+          ))}
+          <Profiles />
+          <a href={url('tags/')}>Tags</a>
+          <a href={url('rss.xml')}>
+            <Rss size={15} /> RSS
+          </a>
+        </nav>
+      </footer>
+    )}
+    {!workspace && <Search />}
   </body>
 </html>
 <style>

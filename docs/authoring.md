@@ -71,3 +71,23 @@ In Studio, open Study journal and choose a course and lesson from the suggestion
 4. Review the intended files with Git, commit only approved material and use the release process. For Cloudflare Pages, follow the [static deployment procedure](operations.md#cloudflare-pages-production), including `npm run verify:pages` and the approved build-time `SITE_URL`. After deployment, inspect the canonical page before using Copy link or Share on LinkedIn. The share action opens LinkedIn's composer. Nothing is posted automatically.
 
 See [Learning and knowledge](releases/v0.2.md) for course authoring, progress, evidence and topic hierarchy.
+
+## Protocol lessons
+
+Protocol definitions and deterministic scenarios live in `src/protocols/model.ts`; shared playback is in `src/protocols/client.ts` and `src/components/ProtocolPlayer.astro`. See [coverage and model boundaries](protocol-explorer.md). Add a stable ID, official references, explicit assumptions, a meaningful failure scenario and state/field consistency tests before publishing a simulation. Keep planned coverage in the document, not in placeholder public lessons. Do not describe semantic field examples as complete wire packets. All examples must be synthetic and local.
+
+### Full Protocol Explorer workspace
+
+Add approved workspace lessons in `src/explorer/catalog.ts` using the schema in `src/explorer/model.ts`. Provide distinct protocol metadata, endpoint roles, stages, chronological messages, per-message fields, explicit omissions, security context and an authoritative reference. Do not invent packet sizes or raw bytes from semantic field lists. Test endpoint/stage consistency and protocol-specific invariants. Review progress is deliberately separate from competency completion. Update exact inventory/category tests when an approved release scope changes. See [workspace coverage](protocol-explorer.md).
+
+For visual lessons, add a matching profile in `src/explorer/visuals.ts`: original scenario, device roles, one observation per packet, selected fields and an explicit explanatory principle. Packet outcomes and optional intermediary paths belong in data; do not add a protocol-name branch to the renderer. Broadcast observers must not invent replies. Shared timing is a normalized playback clock, separate from capture timestamps.
+
+Add bounded failures in `src/explorer/scenarios.ts` as immutable transformations, with a symptom, diagnostic hint, meaningful incorrect correction and valid repair. Keep practice progress separate from base-lesson review. Add independently checked wire serialization before enabling sizes, byte highlighting or PCAP export. Tests must verify semantic/byte agreement, checksums, padding, timeline synchronization and export decoding. See [media inventory and licensing](protocol-media.md) before adding a recording; local SVG walkthroughs already provide captions and transcripts without a video dependency.
+
+For isometric equipment, define dimensions and materials in `src/explorer/lab/models.ts` and bind lesson endpoints in `scene.ts`. The static glTF endpoint and vector projection share the recipe. Derive inspection facts from the selected event prefix. A transit device belongs on the physical path without adding a packet to the protocol trace. See [isometric lab coverage](isometric-lab.md).
+
+## Professional records and learning paths
+
+Edit public biography, role dates, credentials and approved social links in `src/config/profile.json`. Use year-month dates, preserve unknown issue months as null and supply an optional `verificationUrl` only for a reviewed public credential. Journey reuses dated records and published articles. Add externally published writing as a short blog summary with its original date, byline verification and original source link. Apply the existing publication review to each new entry.
+
+To link lessons to a lab or assessment, use the existing public content key in `src/lib/protocol-links.ts`. Tool references use registry slugs. The shared component checks the current publication catalog. Add protocol failure variants to the scenario catalog and test the deep link before release. Confirm global search in both the development fallback and a Pagefind build under a repository subpath.

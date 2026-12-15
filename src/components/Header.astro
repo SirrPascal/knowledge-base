@@ -6,18 +6,11 @@ import Menu from '@lucide/astro/icons/menu';
 import X from '@lucide/astro/icons/x';
 import profile from '../config/profile.json';
 import { url } from '../lib/urls';
-const nav = [
-  ['Home', ''],
-  ['Knowledge', 'knowledge/'],
-  ['Journey', 'journey/'],
-  ['Labs', 'labs/'],
-  ['Tools', 'tools/'],
-  ['Projects', 'projects/'],
-  ['Blog', 'blog/'],
-  ['Resources', 'resources/'],
-  ['About', 'about/'],
-  ['Contact', 'contact/'],
-] as const;
+import { primary, sectionFor, sections } from '../lib/navigation';
+const path = Astro.url.pathname.slice(url().length);
+const section = sectionFor(path);
+const active = (href: string) =>
+  href === path ? 'page' : section?.[1] === href ? 'location' : undefined;
 ---
 
 <header>
@@ -27,16 +20,29 @@ const nav = [
       {profile.name}
     </a>
     <nav id="nav" aria-label="Main">
-      {nav.map(([name, path]) => (
-        <a
-          href={url(path)}
-          aria-current={
-            (path ? Astro.url.pathname.startsWith(url(path)) : Astro.url.pathname === url())
-              ? 'page'
-              : undefined
-          }
-        >
-          {name}
+      {primary.map(({ name, entries }) =>
+        entries.length === 1 ? (
+          <a href={url(entries[0]![1])} aria-current={active(entries[0]![1])}>
+            {name}
+          </a>
+        ) : (
+          <details name="main-sections">
+            <summary class:list={[{ current: entries.some(([, href]) => active(href)) }]}>
+              {name}
+            </summary>
+            <div class="submenu">
+              {entries.map(([label, href]) => (
+                <a href={url(href)} aria-current={active(href)}>
+                  {label}
+                </a>
+              ))}
+            </div>
+          </details>
+        ),
+      )}
+      {[sections.about, sections.contact].map(([label, href]) => (
+        <a class="secondary" href={url(href)} aria-current={active(href)}>
+          {label}
         </a>
       ))}
     </nav>
@@ -82,13 +88,21 @@ const nav = [
   function toggle(open: boolean) {
     menu.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('visible', open);
+    if (!open) nav.querySelectorAll('details').forEach((group) => (group.open = false));
   }
   menu.onclick = () => {
     toggle(!nav.classList.contains('visible'));
-    if (nav.classList.contains('visible')) nav.querySelector('a')?.focus();
+    if (nav.classList.contains('visible')) nav.querySelector('summary')?.focus();
   };
+  nav.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) toggle(false);
+  });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav.classList.contains('visible')) {
+    const group = nav.querySelector<HTMLDetailsElement>('details[open]');
+    if (e.key === 'Escape' && group) {
+      group.open = false;
+      group.querySelector('summary')?.focus();
+    } else if (e.key === 'Escape' && nav.classList.contains('visible')) {
       toggle(false);
       menu.focus();
     }
@@ -129,14 +143,14 @@ const nav = [
   }
   nav {
     height: 100%;
-    gap: clamp(1rem, 2.1vw, 1.95rem);
+    gap: 1.3rem;
   }
   nav a {
     display: flex;
     align-items: center;
     height: 100%;
     color: var(--copy);
-    font-size: 0.91rem;
+    font-size: 0.85rem;
     letter-spacing: -0.015em;
     font-weight: 515;
     position: relative;
@@ -189,7 +203,37 @@ const nav = [
   :global([data-theme='dark']) header :global(.sun) {
     display: block;
   }
-  @media (max-width: 1180px) {
+  nav details {
+    position: relative;
+  }
+  nav summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0.65rem 0.25rem;
+  }
+  nav .current {
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .submenu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 13rem;
+    padding: 0.4rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    box-shadow: var(--shadow);
+  }
+  .submenu a {
+    height: auto;
+    padding: 0.65rem;
+  }
+  nav a.secondary {
+    display: none;
+  }
+  @media (max-width: 920px) {
     #menu {
       display: flex;
     }
@@ -206,6 +250,13 @@ const nav = [
       box-shadow: var(--shadow);
       max-height: calc(100dvh - var(--header));
       overflow: auto;
+    }
+    nav a.secondary {
+      display: block;
+    }
+    .submenu {
+      position: static;
+      box-shadow: none;
     }
     nav.visible {
       display: block;

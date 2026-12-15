@@ -1,0 +1,93 @@
+---
+import { sections } from '../../lib/navigation';
+import Index from '../../layouts/Index.astro';
+import { protocols } from '../../protocols/model';
+import { url } from '../../lib/urls';
+---
+
+<Index
+  title={sections.guides[0]}
+  description="Follow communication one packet at a time. Inspect selected fields, compare endpoint states and investigate a failed exchange."
+>
+  <p>
+    Read {protocols.length} foundational guides, or open the{' '}
+    <a href={url('protocol-explorer/')}>interactive Protocol Explorer</a> to follow a packet
+    exchange.
+  </p>
+  <label>
+    Find a protocol <input type="search" id="protocol-query" />
+  </label>
+  <label>
+    Layer{' '}
+    <select id="protocol-layer" aria-label="Layer">
+      <option value="">All layers</option>
+      <option value="Transport">Transport</option>
+      <option value="Link">Link</option>
+    </select>
+  </label>
+  <p id="protocol-count" role="status">
+    {protocols.length} protocols
+  </p>
+  <ul>
+    {protocols.map((p) => (
+      <li data-entry data-search={`${p.id} ${p.name} ${p.layer}`.toLowerCase()}>
+        <h2>
+          <a href={url(`protocols/${p.id}/`)}>
+            {p.id.toUpperCase()} — {p.name}
+          </a>
+        </h2>
+        <p>{p.layer} · Working simulation · Beginner</p>
+        <p>{p.purpose}</p>
+      </li>
+    ))}
+  </ul>
+  <p>
+    <a href={url('protocols/compare/')}>Compare TCP and ARP</a> ·{' '}
+    <a href={url('simulator/')}>Simulation workbench</a>
+  </p>
+</Index>
+<script>
+  const query = document.querySelector<HTMLInputElement>('#protocol-query')!,
+    layer = document.querySelector<HTMLSelectElement>('#protocol-layer')!;
+  function filter() {
+    let count = 0;
+    document.querySelectorAll<HTMLElement>('[data-entry]').forEach((e) => {
+      e.hidden =
+        !e.dataset.search!.includes(query.value.toLowerCase().trim()) ||
+        !e.dataset.search!.includes(layer.value.toLowerCase());
+      if (!e.hidden) count++;
+    });
+    document.querySelector('#protocol-count')!.textContent = count
+      ? `${count} protocols`
+      : 'No protocols match. Clear the search or layer filter.';
+  }
+  query.addEventListener('input', filter);
+  layer.addEventListener('change', filter);
+</script>
+<style>
+  label {
+    display: inline-grid;
+    gap: 0.5rem;
+    margin: 1rem 1rem 1rem 0;
+  }
+  input,
+  select {
+    font: inherit;
+    padding: 0.5rem;
+    max-width: 100%;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--strong);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  p {
+    margin: 0.7rem 0;
+  }
+</style>

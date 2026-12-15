@@ -1,4 +1,7 @@
 ---
+import LearningLinks from '../../components/LearningLinks.astro';
+import { relatedActivities } from '../../lib/protocol-links';
+import { sections } from '../../lib/navigation';
 import Index from '../../layouts/Index.astro';
 import { registry } from '../../tools/registry';
 import { url } from '../../lib/urls';
@@ -13,7 +16,7 @@ const config = t.group === 'Configuration',
   perf = t.group === 'Performance';
 ---
 
-<Index title={t.title} description={t.summary} parents={[['Toolbox', 'tools/']]}>
+<Index title={t.title} description={t.summary} parents={[[...sections.tools]]}>
   <div data-pagefind-body>
     <span data-pagefind-filter="section:Tools" data-pagefind-meta="section:Tools" />
     <span data-pagefind-meta={'title:' + t.title} />
@@ -104,6 +107,11 @@ const config = t.group === 'Configuration',
       <a href={url('tools/')}>All tools →</a>
     </div>
   </div>
+  {Object.entries(relatedActivities)
+    .filter(([, activity]) => activity.tool === t.slug)
+    .map(([id]) => (
+      <LearningLinks subject={id} />
+    ))}
 </Index>
 <script>
   import { mount } from '../../tools/client';

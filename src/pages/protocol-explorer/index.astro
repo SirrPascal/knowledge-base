@@ -1,0 +1,331 @@
+---
+import profile from '../../config/profile.json';
+import LearningLinks from '../../components/LearningLinks.astro';
+import { catalog, pathOf } from '../../lib/catalog';
+import { lessons } from '../../explorer/catalog';
+import { exchanges } from '../../lib/protocol-links';
+import Shell from '../../layouts/Shell.astro';
+import ProtocolMedia from '../../components/ProtocolMedia.astro';
+import { url } from '../../lib/urls';
+import '../../explorer/workspace.css';
+const published = new Map(
+  (await catalog()).all
+    .filter((e) => !e.data.draft && e.data.visibility === 'public')
+    .map((e) => [e.data.key, { path: pathOf(e), title: e.data.title }]),
+);
+---
+
+<Shell
+  title="Interactive Protocol Explorer"
+  description="An interactive networking workspace with guided protocol exchanges, synchronized diagrams and packet inspection."
+  workspace
+>
+  <div id="explorer" class="explorer">
+    <header class="ex-toolbar">
+      <a href={url()} class="ex-brand" aria-label={profile.brand + ' — return to Engineering Hub'}>
+        <img src={url('mark.svg')} width="22" height="22" alt="" /> <strong>{profile.brand}</strong>
+      </a>
+      <h1>Protocol Explorer</h1>
+      <button id="library-toggle" aria-controls="library" aria-expanded="true">
+        Library
+      </button>
+      <button id="command-open" aria-keyshortcuts="Control+k Meta+k">
+        Find protocol or step <kbd>⌘/Ctrl K</kbd>
+      </button>
+      <span class="toolbar-space"></span>
+      <a href={url('simulator/')}>Scenarios</a>
+      <button id="overview-toggle" aria-controls="overview" aria-expanded="true">
+        Details
+      </button>
+      <button id="fullscreen">Fullscreen</button>
+      <button id="ex-theme" aria-label="Switch color theme">
+        Theme
+      </button>
+      <button id="lab-open">Practice lab</button>
+      <button id="learning-open">Learning path</button>
+      <button id="guide-open">Guide</button>
+    </header>
+    <div class="ex-grid">
+      <aside id="library" class="ex-library" aria-label="Protocol library">
+        <div class="panel-title">
+          <h2>Protocol library</h2>
+          <span>{lessons.length} lessons</span>
+        </div>
+        <label class="visually-hidden" for="library-search">
+          Filter protocols and steps
+        </label>
+        <input id="library-search" type="search" placeholder="Protocol, name or step…" />
+        <div class="category-filters" aria-label="Protocol categories">
+          <button data-category="All" aria-pressed="true">
+            All {lessons.length}
+          </button>
+          {[...Map.groupBy(lessons, (lesson) => lesson.category)].map(([category, items]) => (
+            <button data-category={category} aria-pressed="false">
+              {category} {items.length}
+            </button>
+          ))}
+        </div>
+        <div id="lesson-list"></div>
+        <p id="library-empty" hidden>
+          No matching protocols or steps.
+        </p>
+        <div class="library-progress">
+          <label for="lesson-progress" id="progress-label">
+            0 of {lessons.length} lessons reviewed
+          </label>
+          <progress id="lesson-progress" max={lessons.length} value="0"></progress>
+          <button id="progress-reset">Reset learning progress</button>
+        </div>
+      </aside>
+      <section class="ex-canvas" aria-label="Protocol visualization">
+        <div class="panel-title">
+          <h2 id="lesson-heading">Loading protocol…</h2>
+          <div class="view-tabs">
+            <button data-view="network" aria-pressed="true">
+              Network
+            </button>
+            <button data-view="sequence" aria-pressed="false">
+              Sequence
+            </button>
+          </div>
+        </div>
+        <p id="scenario-description" class="scenario-description"></p>
+        <div class="lab-controls">
+          <label>
+            Scene{' '}
+            <select id="scene-style">
+              <option value="sketch">Technical Sketch</option>
+              <option value="lab">3D Network Lab</option>
+              <option value="engineering">Engineering Blueprint</option>
+              <option value="cyber">Cyber Blueprint</option>
+            </select>
+          </label>
+          <label>
+            Camera{' '}
+            <select id="scene-angle">
+              <option value="iso">Isometric</option>
+              <option value="top">Top-down</option>
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" id="scene-labels" checked /> Labels
+          </label>
+        </div>
+        <div class="canvas-controls">
+          <button id="zoom-out" aria-label="Zoom out">
+            −
+          </button>
+          <button id="zoom-in" aria-label="Zoom in">
+            +
+          </button>
+          <button id="fit">Fit view</button>
+          <button data-pan="left" aria-label="Pan left">
+            ←
+          </button>
+          <button data-pan="right" aria-label="Pan right">
+            →
+          </button>
+          <span id="canvas-caption"></span>
+        </div>
+        <div
+          class="canvas-surface"
+          tabindex="0"
+          role="region"
+          aria-label="Scrollable protocol diagram"
+        >
+          <div id="lab-gl" hidden></div>
+          <svg
+            id="network-view"
+            viewBox="0 0 760 420"
+            role="group"
+            aria-label="Interactive network topology and selected packet"
+          ></svg>
+          <svg
+            id="sequence-view"
+            viewBox="0 0 760 450"
+            role="img"
+            aria-label="Chronological protocol messages"
+            style="display:none"
+          ></svg>
+        </div>
+        <div id="visual-lens" class="visual-lens"></div>
+        <p id="canvas-note" class="canvas-note"></p>
+        <p id="scenario-status" class="scenario-status" role="status"></p>
+      </section>
+      <aside id="overview" class="ex-overview" aria-label="Protocol overview">
+        <div class="panel-title">
+          <h2>Protocol overview</h2>
+        </div>
+        <section id="device-inspector" hidden aria-label="Device inspector"></section>
+        <div id="overview-body"></div>
+      </aside>
+      <section class="ex-capture" aria-label="Packet capture">
+        <div class="capture-toolbar">
+          <h2>
+            Packet capture <span id="packet-count"></span>
+          </h2>
+          <label>
+            Filter{' '}
+            <select id="packet-filter" aria-label="Filter packets by protocol">
+              <option>All</option>
+            </select>
+          </label>
+          <label>
+            Compare with{' '}
+            <select id="compare-packet" aria-label="Compare selected packet with">
+              <option value="">None</option>
+            </select>
+          </label>
+          <button id="export-pcap" disabled>
+            Export PCAP
+          </button>
+          <button id="media-open">Visual walkthrough</button>
+          <span class="toolbar-space"></span>
+          <button id="previous" aria-label="Previous packet">
+            ◀
+          </button>
+          <button id="play">Play</button>
+          <button id="next" aria-label="Step packet — next packet">
+            Step packet ▶
+          </button>
+          <button id="reset">Reset</button>
+          <label class="visually-hidden" for="speed">
+            Playback speed
+          </label>
+          <select id="speed">
+            <option value="1600">0.5×</option>
+            <option value="800" selected>
+              1×
+            </option>
+            <option value="533">1.5×</option>
+            <option value="400">2×</option>
+          </select>
+        </div>
+        <div class="timeline-controls">
+          <label for="timeline" id="timeline-label">
+            Event timeline
+          </label>
+          <input
+            id="timeline"
+            type="range"
+            min="0"
+            max="1"
+            value="0"
+            aria-label="Scrub lesson timeline"
+          />
+        </div>
+        <div id="step-status" role="status" aria-live="polite"></div>
+        <div class="capture-content">
+          <div class="packet-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Time (s)</th>
+                  <th>Source</th>
+                  <th>Destination</th>
+                  <th>Protocol</th>
+                  <th>Information</th>
+                  <th>Size</th>
+                </tr>
+              </thead>
+              <tbody id="packet-rows"></tbody>
+            </table>
+          </div>
+          <div class="packet-detail" id="packet-detail" aria-label="Selected packet details"></div>
+        </div>
+      </section>
+    </div>
+    <p id="workspace-status" class="workspace-status" role="status"></p>
+    <dialog id="lab-dialog" aria-labelledby="lab-title">
+      <h2 id="lab-title">Practice a failure and correction</h2>
+      <p>Deterministic local scenarios. No probes, device configuration or real calls.</p>
+      <label for="scenario-select">Scenario for this lesson</label>
+      <select id="scenario-select"></select>
+      <div id="lab-description"></div>
+      <label for="correction-select">Choose a simulated correction</label>
+      <select id="correction-select"></select>
+      <button id="apply-correction">Apply correction</button>
+      <p id="correction-feedback" role="status"></p>
+      <hr />
+      <h3>Office to cloud voice</h3>
+      <p>
+        Explore a desk phone, desktop and mobile client with DHCP, DNS, SIP/TLS, NAT, TURN and cloud
+        media. Vendor-neutral and conceptual.
+      </p>
+      <button id="voip-open">Open composite VoIP lab</button>
+      <button data-close="lab-dialog">Return to workspace</button>
+    </dialog>
+    <dialog id="media-dialog" class="walkthrough-dialog" aria-labelledby="media-title">
+      <h2 id="media-title">Visual walkthrough</h2>
+      <ProtocolMedia />
+      <button data-close="media-dialog">Close walkthrough</button>
+    </dialog>
+    <dialog id="command-dialog" aria-labelledby="command-title">
+      <h2 id="command-title">Find a protocol or step</h2>
+      <label class="visually-hidden" for="command-query">
+        Search all lessons
+      </label>
+      <input id="command-query" type="search" placeholder="Try TCP, certificate, or DNS…" />
+      <div id="command-results"></div>
+      <button data-close="command-dialog">Close</button>
+    </dialog>
+    <dialog id="guide-dialog" aria-labelledby="guide-title">
+      <h2 id="guide-title">Workspace guide</h2>
+      <p>
+        Select a protocol, choose a stage, then inspect packets. Network and Sequence share the same
+        selection. Packet sizes are shown only for serialized data; these semantic lessons do not
+        invent them.
+      </p>
+      <p>
+        Ctrl/Cmd K opens search. Space toggles playback and Left/Right steps packets when focus is
+        outside a control. Escape closes dialogs. Playback stops when the tab is hidden. Review each
+        stage explicitly to track reading progress; this is not a competency assessment.
+      </p>
+      <p>
+        Numeric field views convert a displayed integer to hexadecimal and binary. They are not
+        complete packet dumps. Serialized examples expose actual bytes, clickable byte ranges and
+        PCAP export. A stage can be local and have no packet. Scrub the timeline to select any
+        event. Pausing freezes packet motion; reduced motion shows the destination without travel.
+        Practice lab offers bounded failure branches and a composite VoIP walkthrough. It does not
+        change review progress.
+      </p>
+      <label>
+        Library width <input id="library-width" type="range" min="180" max="360" value="250" />
+      </label>
+      <label>
+        Capture height <input id="capture-height" type="range" min="30" max="60" value="40" />
+      </label>
+      <p>
+        <a href={url('knowledge/')}>Knowledge base</a> · <a href={url('labs/')}>Practical labs</a> ·{' '}
+        <a href={url('protocols/')}>Foundational reading lessons</a>
+      </p>
+      <button data-close="guide-dialog">Close guide</button>
+    </dialog>
+    <dialog id="reset-dialog" aria-labelledby="reset-title">
+      <h2 id="reset-title">Reset learning progress?</h2>
+      <p>This removes only Protocol Explorer review progress from this browser.</p>
+      <button id="confirm-reset">Reset progress</button>
+      <button data-close="reset-dialog">Cancel</button>
+    </dialog>
+    <dialog id="linked-learning" aria-label="Continue learning">
+      <form method="dialog">
+        <button>Close</button>
+      </form>
+      {exchanges.map((l) => (
+        <div hidden data-learning-for={l.id}>
+          <LearningLinks subject={l.id} {published} />
+        </div>
+      ))}
+    </dialog>
+    <noscript>
+      <p>
+        JavaScript is required for this local workspace.{' '}
+        <a href={url('protocols/')}>Read the static foundational lessons</a>.
+      </p>
+    </noscript>
+  </div>
+  <script>
+    import '../../explorer/workspace';
+  </script>
+</Shell>

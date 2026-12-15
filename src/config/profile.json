@@ -1,14 +1,186 @@
 {
   "name": "Pascal Gathungu",
-  "headline": "Network & Telecommunications Engineering",
+  "headline": "Telecommunication and Information Technology graduate",
   "publication": "Beyond the Packet",
   "description": "Pascal Gathungu’s engineering notes, practical labs and projects in networking, telecommunications, automation and unified communications.",
-  "introduction": "Exploring network infrastructure, automation, unified communications and reliable engineering systems through continuous learning, practical experimentation and software development.",
+  "introduction": "I support networks and voice services at Kenya Airways. I use this site to share practical labs and packet traces as I study network engineering, cloud infrastructure and cybersecurity.",
   "email": "",
   "profiles": [
     {
       "label": "GitHub",
       "url": "https://github.com/SirrPascal"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/pascal-gathungu-b2a784262/"
+    }
+  ],
+  "brand": "SirrPascal",
+  "location": "Nairobi, Kenya",
+  "focus": [
+    "Network engineering",
+    "Telecommunications",
+    "IT infrastructure",
+    "Cloud computing",
+    "Cybersecurity",
+    "Voice and unified communications"
+  ],
+  "education": {
+    "degree": "Bachelor of Science in Telecommunication and Information Technology",
+    "institution": "Kenyatta University",
+    "start": "2020-09",
+    "end": "2025-05",
+    "graduated": "2025-12"
+  },
+  "interests": [
+    "Cisco routing and switching",
+    "Cloud architecture",
+    "Infrastructure observability"
+  ],
+  "experience": [
+    {
+      "title": "Network and Unified Communications Engineer – Intern",
+      "employer": "Kenya Airways",
+      "start": "2026-08",
+      "end": null,
+      "summary": "Support network and voice troubleshooting, incident documentation and service monitoring."
+    },
+    {
+      "title": "Information Technology Service Delivery Analyst – Intern",
+      "employer": "Kenya Airways",
+      "start": "2026-04",
+      "end": "2026-08",
+      "summary": "Supported end users and enterprise applications, investigated connectivity issues and coordinated incident escalations."
+    },
+    {
+      "title": "Network Technician",
+      "employer": "Silvertech InterWebs",
+      "start": "2024-09",
+      "end": "2025-05",
+      "summary": "Installed fibre and Ethernet connections, configured customer routers and diagnosed connectivity faults."
+    },
+    {
+      "title": "Network Technician",
+      "employer": "Adrian Kenya",
+      "start": "2023-04",
+      "end": "2023-07",
+      "summary": "Installed and tested fibre links, located faults and supported structured cabling."
+    }
+  ],
+  "credentials": [
+    {
+      "name": "AWS Certified Cloud Practitioner",
+      "issuer": "Amazon Web Services",
+      "category": "Professional certification",
+      "issued": "2025-12",
+      "expires": "2028-12",
+      "subject": "Cloud networking",
+      "path": "journey/cloud-networking/",
+      "verificationUrl": "https://www.credly.com/badges/5be48471-a894-47ee-8cf7-41f511757afa/linked_in_profile"
+    },
+    {
+      "name": "Fortinet NSE 1 Certified in Cybersecurity",
+      "issuer": "Fortinet",
+      "category": "Certification",
+      "issued": null,
+      "expires": null,
+      "subject": "Network security",
+      "path": "journey/network-security/"
+    },
+    {
+      "name": "Fortinet NSE 2 Certified in Cybersecurity",
+      "issuer": "Fortinet",
+      "category": "Certification",
+      "issued": "2026-07",
+      "expires": "2028-07",
+      "subject": "Network security",
+      "path": "journey/network-security/"
+    },
+    {
+      "name": "Fortinet Cybersecurity and Cloud Fundamentals 1.0",
+      "issuer": "Fortinet",
+      "category": "Training badge",
+      "issued": "2026-07",
+      "expires": null,
+      "subject": "Cloud networking",
+      "path": "journey/cloud-networking/"
+    },
+    {
+      "name": "Introduction to Cybersecurity",
+      "issuer": "Cisco",
+      "category": "Training badge",
+      "issued": "2026-07",
+      "expires": null,
+      "subject": "Network security",
+      "path": "journey/network-security/"
+    },
+    {
+      "name": "Learning VoIP and Unified Communications",
+      "issuer": "LinkedIn Learning",
+      "category": "Course completion",
+      "issued": "2026-09",
+      "expires": null,
+      "subject": "SIP exchange",
+      "path": "protocol-explorer/#sip/1/1"
+    },
+    {
+      "name": "Learning Network Troubleshooting: Practical Network Diagnostics and Solutions",
+      "issuer": "LinkedIn Learning",
+      "category": "Course completion",
+      "issued": "2026-04",
+      "expires": null,
+      "subject": "Troubleshooting methodology",
+      "path": "knowledge/network-troubleshooting/",
+      "verificationUrl": "https://www.linkedin.com/learning/certificates/b8bf3020eb4a5cdca14c26cc9dd6292cf37f713685d166232b7cebfbbbac4311"
+    },
+    {
+      "name": "Cybersecurity Awareness: Social Engineering",
+      "issuer": "LinkedIn Learning",
+      "category": "Course completion",
+      "issued": "2026-04",
+      "expires": null,
+      "subject": "Network security",
+      "path": "journey/network-security/",
+      "verificationUrl": "https://www.linkedin.com/learning/certificates/cab47c12527c4dd3ce2f4aa744491d8a65430e1b867f4f91bcca0bfb8e11c526"
+    },
+    {
+      "name": "Windows 11 for IT Support: Troubleshooting Basics",
+      "issuer": "LinkedIn Learning",
+      "category": "Course completion",
+      "issued": "2026-04",
+      "expires": null,
+      "subject": "Troubleshooting methodology",
+      "path": "knowledge/network-troubleshooting/",
+      "verificationUrl": "https://www.linkedin.com/learning/certificates/d176d325e6a140ded70ec1a6be615ca88e6223cb18824e4868584f6432442b66"
+    },
+    {
+      "name": "ALX AiCE – AI Career Essentials 2.0",
+      "issuer": "ALX Kenya",
+      "category": "Course completion",
+      "issued": "2025-10",
+      "expires": null,
+      "subject": "Learning with AI",
+      "path": "blog/learning-with-ai/",
+      "verificationUrl": "https://savanna.alxafrica.com/certificates/YSeLFNP9sB"
+    },
+    {
+      "name": "ALX Professional Foundations Certification",
+      "issuer": "ALX Kenya",
+      "category": "Program completion",
+      "issued": "2025-09",
+      "expires": null,
+      "subject": "Learning journey",
+      "path": "journey/",
+      "verificationUrl": "https://savanna.alxafrica.com/certificates/5xG6p98nzJ"
+    },
+    {
+      "name": "Oracle Playbook for IT Systems Excellence",
+      "issuer": "Oracle",
+      "category": "Training badge",
+      "issued": null,
+      "expires": null,
+      "subject": "Engineering resources",
+      "path": "resources/"
     }
   ]
 }

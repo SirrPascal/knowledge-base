@@ -1,0 +1,68 @@
+---
+interface Props {
+  source?: string;
+  captions?: string;
+  transcript?: string;
+}
+const { source, captions, transcript } = Astro.props;
+---
+
+<div class="protocol-media">
+  {source && captions && transcript ? (
+    <>
+      <button data-load-media={source}>Load local video</button>
+      <video controls preload="none" hidden aria-label="Protocol overview video">
+        <track kind="captions" src={captions} srclang="en" label="English" default />
+        Your browser cannot play this video. Read the transcript below.
+      </video>
+      <p data-media-fallback hidden>
+        Video unavailable. The transcript remains available.
+      </p>
+      <details>
+        <summary>Video transcript</summary>
+        <p>{transcript}</p>
+      </details>
+    </>
+  ) : (
+    <p>
+      No prerecorded video is required. This original SVG walkthrough runs locally, with visible
+      captions and a full transcript.
+    </p>
+  )}
+  <div
+    id="media-canvas"
+    class="media-canvas"
+    role="img"
+    aria-label="Animated protocol walkthrough"
+  ></div>
+  <p id="media-caption" role="status" aria-live="polite"></p>
+  <div class="media-controls">
+    <button id="media-previous">Previous event</button>
+    <button id="media-play">Play walkthrough</button>
+    <button id="media-next">Next event</button>
+    <button id="media-restart">Restart walkthrough</button>
+    <button id="media-fullscreen">Fullscreen walkthrough</button>
+  </div>
+  <details>
+    <summary>Walkthrough transcript</summary>
+    <ol id="media-transcript"></ol>
+  </details>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.protocol-media').forEach((media) => {
+    const load = media.querySelector<HTMLButtonElement>('[data-load-media]');
+    const video = media.querySelector<HTMLVideoElement>('video');
+    load?.addEventListener('click', () => {
+      if (!video) return;
+      video.src = load.dataset.loadMedia!;
+      video.hidden = false;
+      load.hidden = true;
+      video.load();
+      video.focus();
+    });
+    video?.addEventListener('error', () => {
+      const fallback = media.querySelector<HTMLElement>('[data-media-fallback]');
+      if (fallback) fallback.hidden = false;
+    });
+  });
+</script>

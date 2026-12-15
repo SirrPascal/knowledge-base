@@ -27,6 +27,10 @@ const { title, description, parents = [] } = Astro.props;
   .intro {
     padding: 1.25rem 0 2.3rem;
   }
+  .intro h1 {
+    font-size: min(var(--title), max(1.8rem, 9vw));
+    overflow-wrap: anywhere;
+  }
   .intro :global(.chips) {
     margin-top: 1.4rem;
   }
