@@ -1,6 +1,24 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('the learning path becomes actionable only after the workspace loads', async ({ page }) => {
+  const scripts = Promise.withResolvers<void>();
+  await page.route('**/_astro/*.js', async (route) => {
+    await scripts.promise;
+    await route.continue();
+  });
+  const button = page.locator('#learning-open');
+  try {
+    await page.goto('protocol-explorer/#arp/1/1', { waitUntil: 'commit' });
+    await expect(button).toBeAttached();
+    await expect(button).toBeHidden();
+  } finally {
+    scripts.resolve();
+  }
+  await button.click();
+  await expect(page.locator('#linked-learning')).toBeVisible();
+});
+
 test('find ARP by type, open its workspace, experiment and revisit the saved scenario', async ({
   page,
   baseURL,
