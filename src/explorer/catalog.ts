@@ -1,3 +1,4 @@
+import { expansion } from './expansion';
 import { attachWireExamples } from './wire';
 import { attachMoreWireExamples } from './serialization';
 import { lesson, type Lesson } from './model';
@@ -1706,6 +1707,7 @@ export const lessons: Lesson[] = [
       ],
     ],
   ),
+  ...expansion.map(({ base }) => base),
 ];
 // The HTTP workflow includes local stages with no on-wire packet.
 const http = lessons.find((l) => l.id === 'http')!;

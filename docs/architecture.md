@@ -22,7 +22,7 @@ Protocol Explorer adds `/protocols/`, `/protocols/tcp/`, `/protocols/arp/`, `/pr
 
 The dedicated `/protocol-explorer/` workspace supersedes the article layout as the primary interactive experience. A shared typed catalog drives network and sequence diagrams, stages, capture records and progress; the `/simulator/` entry stays separate. Shell workspace mode preserves metadata and skips only the standard header, footer and site-search modal to avoid competing keyboard shortcuts.
 
-The visual-laboratory upgrade separates per-lesson visual definitions, original device glyphs, immutable failure scenarios, synthetic wire encoders and the rendering controller. One event timeline drives playback, diagrams, capture selection and walkthrough captions. Normalized animation phase is separate from network timestamps. The composite VoIP lab is separate from the approved 39-lesson review inventory. Synthetic PCAP downloads exist only in browser memory until the learner saves them.
+The visual-laboratory upgrade separates per-lesson visual definitions, original device glyphs, immutable failure scenarios, synthetic wire encoders and the rendering controller. One event timeline drives playback, diagrams, capture selection and walkthrough captions. Normalized animation phase is separate from network timestamps. The composite VoIP lab is separate from the 53-lesson review inventory. Synthetic PCAP downloads exist only in browser memory until the learner saves them.
 
 ## Shared navigation and learning destinations
 

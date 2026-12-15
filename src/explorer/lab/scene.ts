@@ -133,6 +133,20 @@ export function inspect(l: Lesson, stage: number, index: number, id: string) {
       ? allocation.fields.yiaddr + ' · ' + allocation.fields['Lease seconds'] + ' seconds'
       : 'No acknowledged lease';
   }
+  if (l.id === 'lldp') {
+    const peer = events.filter((p) => p.to === id).at(-1);
+    const expired = stage > l.packets.at(-1)!.stage && id === '1';
+    rows['Neighbor on ' + dev.address] = !peer
+      ? 'None learned'
+      : expired
+        ? 'Expired'
+        : peer.fields['Chassis ID'] +
+          ' · ' +
+          peer.fields['Port ID'] +
+          ' · expires at ' +
+          (peer.time + Number(peer.fields['TTL seconds'])) +
+          ' s';
+  }
   if (l.id === 'voip-lab') {
     if (id === '0')
       rows['Registration'] = events.some((p) => p.info === 'Desk phone registered')

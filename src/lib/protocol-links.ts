@@ -1,3 +1,4 @@
+import { expansion } from '../explorer/expansion';
 import { lessons } from '../explorer/catalog';
 import { scenarios, voipLab } from '../explorer/scenarios';
 import { protocols } from '../protocols/model';
@@ -53,6 +54,14 @@ export function learningLinks(
     label: 'Watch the ' + lesson.name + ' exchange',
     path: workspacePath(id),
   });
+  const relatedId = expansion.find(({ base }) => base.id === id)?.related;
+  const related = exchanges.find((other) => other.id === relatedId);
+  if (related)
+    result.push({
+      stage: 'Understand',
+      label: 'Explore ' + related.name,
+      path: workspacePath(related.id),
+    });
   const activity = relatedActivities[id];
   const tool = registry.find((t) => t.slug === activity?.tool);
   if (tool)

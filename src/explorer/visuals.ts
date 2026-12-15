@@ -1,3 +1,4 @@
+import { expansion } from './expansion';
 import type { Lesson, Packet } from './model';
 
 export type DeviceKind =
@@ -35,6 +36,7 @@ const profile = (
 // Original bounded visual narratives. States describe the teaching observation after an event;
 // they are not substitutes for the complete protocol state machines.
 export const visuals: Record<string, VisualProfile> = {
+  ...Object.fromEntries(expansion.map(({ base, profile }) => [base.id, profile])),
   ethernet: profile(
     'Two workstations exchange traffic through a learned switch.',
     'Learning uses the source MAC; forwarding uses the destination MAC.',

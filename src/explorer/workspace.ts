@@ -743,6 +743,40 @@ function fieldExplanation(name: string) {
     TTL: 'Lifetime value. IPv4 uses a hop budget; a DNS TTL is cache lifetime in seconds.',
     'Hop Limit': 'Remaining IPv6 forwarding hops. Routers decrement this value.',
     Opcode: 'The operation or message kind; the selected lesson identifies the meaning.',
+    'Three-way state':
+      'The sender’s view of the point-to-point adjacency at the time of this hello.',
+    'Neighbor circuit':
+      'The extended circuit identifier last heard from the peer. Compare it with the peer’s local circuit.',
+    'My discriminator': 'The identifier this system assigns to its BFD session.',
+    'Your discriminator':
+      'The remote session identifier learned from the peer. Zero indicates it is still unknown.',
+    'Detect Mult':
+      'The receiving system multiplies the negotiated interval by this value in asynchronous mode.',
+    'Actor key':
+      'Ports on this system with compatible aggregation properties can share this operational key.',
+    'Partner key': 'The key the sender believes the remote member is using.',
+    'Chassis ID': 'Identifies the advertising device. This example uses the MAC address subtype.',
+    'Port ID':
+      'Names the transmitting interface. Combine this with the chassis ID to distinguish neighboring ports.',
+    'TTL seconds': 'How long a receiver retains the LLDP entry after this advertisement.',
+    VRID: 'Identifies a virtual router on the LAN. Members must agree on this value.',
+    VNI: 'The 24-bit VXLAN network identifier selects the overlay segment at the receiving endpoint.',
+    'Route target':
+      'An extended community used by import policy to decide which tenant tables can use a route.',
+    Space:
+      'The packet number space for this encryption level. Each endpoint keeps its own counters.',
+    PN: 'The decoded QUIC packet number within this sender’s number space.',
+    Offset: 'Position of the first byte in this direction of a QUIC stream.',
+    m: 'The SDP media line gives the media type, port, transport profile and offered formats in order.',
+    'Mapped address':
+      'The source address and port observed by the STUN server, decoded from XOR-MAPPED-ADDRESS.',
+    'USE-CANDIDATE':
+      'Presence on a controlling agent’s check requests nomination of this candidate pair.',
+    'RPC ID':
+      'The NETCONF message-id attribute lets a client associate the reply with its original operation.',
+    'Interval ns': 'Time between requested samples. One second equals one billion nanoseconds.',
+    sync_response:
+      'A true value marks completion of the initial set of updates for this subscription.',
     'Transaction ID': 'Correlates a request and its response within this protocol exchange.',
     'Source port':
       'Transport endpoint sending this message. Ports are separate from network addresses.',
@@ -752,6 +786,10 @@ function fieldExplanation(name: string) {
     Counter: 'A per-direction transport counter used by WireGuard.',
     SPI: 'Security Parameters Index: identifies an IPsec security association at the receiver.',
   };
+  if (current.id === 'esp' && name === 'Sequence')
+    return 'Monotonically increasing packet counter for one outbound security association. The receiver checks it against the replay window.';
+  if (current.id === 'vrrp' && name === 'Priority')
+    return 'Higher values are preferred. Zero indicates that the active router is giving up responsibility.';
   return (
     fields[name] ??
     `Selected ${current.name} message field. ${current.packets[index]?.explanation ?? ''}`

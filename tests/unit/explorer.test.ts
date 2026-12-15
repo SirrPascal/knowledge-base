@@ -10,13 +10,13 @@ import {
 } from '../../src/explorer/model';
 describe('approved protocol workspace', () => {
   it('contains exactly the approved release inventory, with unique identifiers', () => {
-    expect(lessons).toHaveLength(39);
-    expect(new Set(lessons.map((l) => l.id)).size).toBe(39);
+    expect(lessons).toHaveLength(53);
+    expect(new Set(lessons.map((l) => l.id)).size).toBe(53);
     expect(
       ['Core', 'Application', 'Security'].map(
         (c) => lessons.filter((l) => l.category === c).length,
       ),
-    ).toEqual([11, 19, 9]);
+    ).toEqual([19, 24, 10]);
     expect(lessons.map((l) => l.name)).toEqual([
       'Ethernet',
       'ARP',
@@ -57,6 +57,20 @@ describe('approved protocol workspace', () => {
       'Kerberos',
       '802.1X',
       'WireGuard',
+      'IS-IS',
+      'BFD',
+      'LACP',
+      'LLDP',
+      'VRRP',
+      'VXLAN',
+      'BGP EVPN',
+      'QUIC',
+      'SDP',
+      'STUN',
+      'ICE',
+      'NETCONF',
+      'gNMI',
+      'IPsec ESP',
     ]);
   });
   for (const l of lessons)

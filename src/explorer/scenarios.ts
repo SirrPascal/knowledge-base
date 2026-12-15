@@ -1,3 +1,4 @@
+import { expansion } from './expansion';
 import { udp } from './serialization';
 import { lesson, type Lesson, type Packet } from './model';
 import { visuals } from './visuals';
@@ -10,6 +11,7 @@ export type Scenario = {
   correction: string;
   wrong: string;
   reference: string;
+  interruption?: (typeof expansion)[number]['failure']['interruption'];
 };
 export const scenarios: Scenario[] = [
   {
@@ -166,6 +168,7 @@ export const scenarios: Scenario[] = [
     wrong: 'Assume SIP registration creates a TURN allocation',
     reference: 'https://www.rfc-editor.org/rfc/rfc8656.html',
   },
+  ...expansion.map(({ failure }) => failure),
 ];
 function localEnding(l: Lesson, title: string, description: string) {
   l.stages.push({ title, description });
@@ -182,7 +185,32 @@ export function scenarioLesson(base: Lesson, id: string): Lesson {
   const l = structuredClone(base);
   l.omissions +=
     ' Failure scenarios are deterministic teaching branches. Drop markers are local observations, not bytes carried on the wire.';
-  if (['no-route', 'mtu-df', 'wrong-neighbor'].includes(id)) {
+  if (scenario.interruption) {
+    const { packet, changes, outcome } = scenario.interruption;
+    const p = l.packets[packet - 1]!;
+    l.packets.length = packet;
+    l.stages.length = p.stage + 1;
+    if (changes) {
+      Object.assign(p.fields, changes);
+      // A changed semantic record must never retain unrelated base bytes.
+      if (p.bytes)
+        l.omissions +=
+          ' The modified event is shown as fields only. Its original frame is omitted.';
+      delete p.bytes;
+      delete p.wireLayers;
+      p.size = null;
+    }
+    p.visual = {
+      ...p.visual,
+      outcome,
+      stopAt: outcome === 'dropped' ? 0.56 : 1,
+      state: scenario.title,
+    };
+    p.info = scenario.title;
+    p.explanation = scenario.diagnostic;
+    l.stages[p.stage] = { title: p.info, description: p.explanation };
+    localEnding(l, scenario.symptom, scenario.diagnostic);
+  } else if (['no-route', 'mtu-df', 'wrong-neighbor'].includes(id)) {
     const p = l.packets[0]!;
     l.packets = [p];
     l.stages = l.stages.slice(0, 1);

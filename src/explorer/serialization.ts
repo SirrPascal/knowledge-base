@@ -220,6 +220,89 @@ function ntp(p: Packet, reply: boolean) {
 }
 export function attachMoreWireExamples(lessons: Lesson[]) {
   const get = (id: string) => lessons.find((l) => l.id === id)!;
+  // LLDP mandatory TLVs with MAC chassis ID and interface-name port ID.
+  for (const p of get('lldp').packets) {
+    const src = p.fields['Chassis ID']!.split(':').map((n) => parseInt(n, 16));
+    const dst = [1, 128, 194, 0, 0, 14];
+    const tlv = (type: number, value: number[]) => [...u16((type << 9) | value.length), ...value];
+    const bytes = [
+      ...dst,
+      ...src,
+      0x88,
+      0xcc,
+      ...tlv(1, [4, ...src]),
+      ...tlv(2, [5, ...text(p.fields['Port ID']!)]),
+      ...tlv(3, u16(Number(p.fields['TTL seconds']))),
+      ...tlv(0, []),
+    ];
+    p.bytes = bytes.concat(Array(Math.max(0, 60 - bytes.length)).fill(0));
+    p.size = p.bytes.length;
+    p.wireLayers = [
+      {
+        name: 'Ethernet II',
+        fields: { Source: formatMac(src), Destination: formatMac(dst), EtherType: '0x88cc' },
+      },
+      { name: 'LLDP', fields: { ...p.fields } },
+    ];
+  }
+  // RFC 9568 IPv4 checksum covers the VRRP message only. The active router
+  // advertises using the same virtual MAC even after the handoff.
+  const vrrp = get('vrrp');
+  for (const p of vrrp.packets) {
+    const group = Number(p.fields.VRID);
+    const message = [
+      0x31,
+      group,
+      Number(p.fields.Priority),
+      1,
+      ...u16(Number(p.fields['Interval cs'])),
+      0,
+      0,
+      ...ip(p.fields['Virtual IP']!),
+    ];
+    set16(message, 6, checksum(message));
+    ipv4(p, message, vrrp.endpoints[Number(p.from)]!.address, '224.0.0.18', 112);
+    const header = p.bytes!.slice(14, 34);
+    header[8] = 255;
+    set16(header, 10, 0);
+    set16(header, 10, checksum(header));
+    p.bytes!.splice(14, 20, ...header);
+    p.wireLayers![1]!.fields.TTL = '255';
+    link(p, [0, 0, 94, 0, 1, group], [1, 0, 94, 0, 0, 18]);
+    layer(p, 'VRRPv3', { ...p.fields });
+  }
+  // Binding messages as seen on the server LAN, after source translation.
+  const stun = get('stun');
+  for (const p of stun.packets) {
+    const response = p.from === '1';
+    const transaction = p.fields['Transaction ID']!.match(/../g)!.map((n) => parseInt(n, 16));
+    const cookie = u32(0x2112a442);
+    const address = '203.0.113.10',
+      port = 62000,
+      server = '198.51.100.20';
+    const mapped = response
+      ? [
+          ...u16(0x20),
+          ...u16(8),
+          0,
+          1,
+          ...u16(port ^ 0x2112),
+          ...ip(address).map((octet, i) => octet ^ cookie[i]!),
+        ]
+      : [];
+    const message = [
+      ...u16(response ? 0x101 : 1),
+      ...u16(mapped.length),
+      ...cookie,
+      ...transaction,
+      ...mapped,
+    ];
+    if (response) udp(p, message, server, address, 3478, port);
+    else udp(p, message, address, server, port, 3478);
+    const fields = { ...p.fields };
+    delete fields['Local socket'];
+    layer(p, 'STUN', fields);
+  }
   // Synthetic plaintext relay session, sampled after EHLO (RFC 5321).
   const smtp = get('smtp');
   const nextSequence = [2001, 9001];
@@ -445,6 +528,18 @@ export function byteRanges(p: Packet): ByteRange[] {
     if (length > 0 && start + length <= b.length) ranges.push({ name, start, length });
   };
   const type = (b[12]! << 8) | b[13]!;
+  if (type === 0x88cc) {
+    const names = ['End', 'Chassis ID', 'Port ID', 'TTL'];
+    for (let i = 14; i + 1 < b.length;) {
+      const header = (b[i]! << 8) | b[i + 1]!;
+      const kind = header >>> 9,
+        length = 2 + (header & 511);
+      add('LLDP ' + (names[kind] ?? 'Optional') + ' TLV', i, length);
+      if (!kind) break;
+      i += length;
+    }
+    return ranges;
+  }
   if (type === 0x806) {
     add('ARP opcode', 20, 2);
     add('Sender MAC', 22, 6);
@@ -495,6 +590,19 @@ export function byteRanges(p: Packet): ByteRange[] {
     add('Echo identifier', transport + 4, 2);
     add('Echo sequence', transport + 6, 2);
     add('Echo data', transport + 8, end - transport - 8);
+  }
+  if (protocol === 112) {
+    add('VRRP ID', 35, 1);
+    add('VRRP priority', 36, 1);
+    add('Advertisement interval', 38, 2);
+    add('VRRP checksum', 40, 2);
+    add('Virtual IPv4', 42, 4);
+  }
+  if (p.protocol === 'STUN') {
+    add('STUN message type', 42, 2);
+    add('Magic cookie', 46, 4);
+    add('Transaction ID', 50, 12);
+    add('XOR-MAPPED-ADDRESS', 62, 12);
   }
   if (p.protocol === 'RTP') {
     add('RTP sequence', 44, 2);

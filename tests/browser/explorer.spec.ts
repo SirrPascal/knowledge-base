@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { lessons } from '../../src/explorer/catalog';
-test('all 39 lessons load actual stages and inspectable records in both modes', async ({
+test('all 53 lessons load actual stages and inspectable records in both modes', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -54,8 +54,8 @@ test('command search, category filters, deep links and explicit persistent progr
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('protocol-explorer/#tcp/1/1');
-  await page.getByRole('button', { name: 'Core 11', exact: true }).click();
-  await expect(page.locator('.lesson-entry')).toHaveCount(11);
+  await page.getByRole('button', { name: 'Core 19', exact: true }).click();
+  await expect(page.locator('.lesson-entry')).toHaveCount(19);
   await page.keyboard.press('Control+k');
   await page.getByLabel('Search all lessons').fill('IKE_AUTH');
   await page.locator('#command-results button').first().click();
@@ -89,6 +89,60 @@ test('responsive workspace, themes, keyboard focus and reduced motion', async ({
         true,
       );
       await page.screenshot({ path: `captures/explorer/${width}-${theme}.png`, fullPage: true });
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    }
+});
+
+test('new lessons are discoverable through global search and related learning links', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.locator('#open-search').click();
+  await page.getByLabel('Search content').fill('VXLAN');
+  await page.locator('#search a[href$="#vxlan/1/1"]').first().click();
+  await expect(page.locator('#lesson-heading')).toContainText('VXLAN');
+  await page.locator('#learning-open').click();
+  await page.getByRole('link', { name: 'Explore BGP EVPN', exact: true }).click();
+  await expect(page.locator('#lesson-heading')).toContainText('BGP EVPN');
+  await page.locator('#learning-open').click();
+  await page.getByRole('link', { name: 'Route target mismatch' }).click();
+  await expect(page.locator('#scenario-status')).toContainText('tenant table stays empty');
+  await expect(page.getByRole('button', { name: /Practice mode/ })).toBeDisabled();
+});
+
+test('LLDP refreshes the neighbor table and highlights the serialized TTL', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('protocol-explorer/#lldp/1/1');
+  await page.getByRole('button', { name: /Inspect device Switch B/ }).click();
+  await expect(page.locator('#device-inspector')).toContainText('expires at 120 s');
+  await page.getByLabel('Scrub lesson timeline').press('End');
+  await expect(page.locator('#device-inspector')).toContainText('expires at 150 s');
+  await page.getByText('Header field highlighting', { exact: true }).click();
+  await page.getByRole('button', { name: 'LLDP TTL TLV' }).click();
+  await expect(page.locator('.byte-selection')).toContainText('bytes 33–36');
+  await expect(page.locator('#export-pcap')).toBeEnabled();
+  await page.goto('protocol-explorer/#lldp/4/0/lldp-expiry');
+  await expect(page.locator('#device-inspector')).toContainText('Expired');
+  await expect(page.locator('#export-pcap')).toBeDisabled();
+});
+
+test('telemetry inspection remains keyboard accessible across display sizes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('protocol-explorer/#gnmi/1/1');
+  for (const theme of ['light', 'dark'])
+    for (const width of [390, 800, 1440]) {
+      await page.setViewportSize({ width, height: 970 });
+      await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+      const scrub = page.getByLabel('Scrub lesson timeline');
+      await scrub.press('End');
+      await expect(scrub).toBeFocused();
+      await expect(page.locator('#packet-detail')).toContainText('15,000');
+      await scrub.press('Home');
+      await expect(page.locator('#packet-detail')).toContainText('in-octets');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      await page.screenshot({ path: `captures/explorer/gnmi-${width}-${theme}.png` });
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     }
 });

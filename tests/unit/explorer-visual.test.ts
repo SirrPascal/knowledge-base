@@ -19,7 +19,7 @@ function validChecksum(bytes: number[]) {
 }
 describe('visual lesson contract', () => {
   it('gives every approved lesson a distinct scenario, packet states and device roles', () => {
-    expect(new Set(lessons.map((l) => visuals[l.id]!.scenario)).size).toBe(39);
+    expect(new Set(lessons.map((l) => visuals[l.id]!.scenario)).size).toBe(53);
     for (const l of lessons) {
       const v = visuals[l.id]!;
       expect(v).toBeDefined();
@@ -147,7 +147,7 @@ describe('deterministic troubleshooting', () => {
 });
 describe('wire serialization and capture export', () => {
   const serialized = lessons.filter((l) => l.packets.every((p) => p.bytes));
-  it('publishes exactly 16 complete serialized lesson examples', () => {
+  it('publishes exactly 19 complete serialized lesson examples', () => {
     expect(serialized.map((l) => l.id)).toEqual([
       'ethernet',
       'arp',
@@ -165,6 +165,9 @@ describe('wire serialization and capture export', () => {
       'ntp',
       'syslog',
       'rtp',
+      'lldp',
+      'vrrp',
+      'stun',
     ]);
   });
   for (const l of serialized)

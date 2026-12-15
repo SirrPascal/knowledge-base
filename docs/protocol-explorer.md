@@ -1,6 +1,29 @@
 # Interactive Protocol Explorer
 
-The [isometric upgrade report](isometric-lab.md) supersedes the visual and serialization counts below.
+## Current catalog
+
+There are 53 standalone interactive lessons (19 Core, 24 Application, 10 Security), a separate VoIP lab and 29 lesson-specific troubleshooting destinations. The 28 fault definitions include a certificate exercise shared by TLS and HTTPS. The release adds these 14 lessons to the original 39. Each includes a successful trace, a fault, a diagnostic, two correction choices, a related lesson and a standards reference. Search and review progress use the existing IDs.
+
+| Lesson | What to inspect | Troubleshooting exercise |
+| --- | --- | --- |
+| IS-IS | Circuit IDs and a single-path cost | Stale circuit echo |
+| BFD | State changes and detection window | Lost control refresh |
+| LACP | Actor and partner keys for two members | Second member excluded |
+| LLDP | Chassis and port TLVs, neighbor expiry | Missed advertisements |
+| VRRP | Priority zero and backup skew time | Wrong virtual router ID |
+| VXLAN | Outer tunnel endpoints, VNI and inner MACs | Unknown segment |
+| BGP EVPN | Type 2 advertisement and withdrawal | Route target mismatch |
+| QUIC | Initial, Handshake and Application numbers, stream offsets | Small Initial datagram |
+| SDP | Audio format and hold direction | Rejected media line |
+| STUN | Binding IDs and translated socket | Delayed duplicate response |
+| ICE | Triggered checks and nomination | Lost nomination |
+| NETCONF | Candidate edit and commit replies | Schema rejection |
+| gNMI | Snapshot, synchronization and sample delta | Counter reset |
+| IPsec ESP | Visible SPI and per-direction counters | Duplicate delivery |
+
+The three additional serialized base exchanges are LLDP, VRRPv3 over IPv4 and STUN on the server LAN. Together with the [previous 16](unification-review.md#protocol-expansion-decisions-at-the-original-release), 19 lessons support PCAP download. TShark decoded all ten new frames, including the mapped socket and virtual router advertisements. The remaining 34 lessons use selected fields or partial examples. Faults never enable export. The LLDP inspector updates on receipt and expires the stale entry at the local timeout. Other observations use fixed examples, including the IS-IS cost and the gNMI rate. These are educational traces with no real device traffic.
+
+See [authoring](authoring.md) for the exchange schema and [isometric lab](isometric-lab.md) for renderer details. The following sections record earlier milestones and their historical counts.
 
 The revised brief supersedes the initial article-based milestone. `/protocol-explorer/` is a dedicated browser workspace. Pascal explicitly approved the proposed 39-name release inventory on 2026-12-15 after the actual NetLab library proved different. The older `/protocols/` TCP/ARP readings remain available; the main navigation now opens the workspace. The general network simulator remains separate.
 

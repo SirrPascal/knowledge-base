@@ -56,7 +56,9 @@ The résumé contains six public credential links. Each returned a record with t
 | 12 Jan 2026 | Why Binary Still Matters | [LinkedIn article](https://www.linkedin.com/pulse/why-binary-still-matters-pascal-gathungu-uvdlf) |
 | 23 Oct 2025 | You are Using AI Wrong for Learning. Here is How to Fix It. | [LinkedIn article](https://www.linkedin.com/pulse/you-using-ai-wrong-learning-here-how-fix-pascal-gathungu-ueuof) |
 
-## Protocol expansion decisions
+## Protocol expansion decisions at the original release
+
+The [53-lesson expansion](protocol-explorer.md#current-catalog) supersedes this initial inventory and candidate table.
 
 The release contains 39 standalone lessons, one additional composite VoIP lab and 15 lesson/scenario destinations. Of the 39, 16 have serialized bytes for every packet in the base exchange. They are Ethernet, ARP, IPv4, IPv6, ICMP, ICMPv6, TCP, UDP, HTTP, DNS, DHCP, TFTP, SMTP, NTP, Syslog and RTP. The remaining 23 use illustrative or partially encoded exchanges. A base exchange and a failure variant must each qualify for capture export independently.
 
@@ -73,17 +75,17 @@ Each addition needs an official source, stated model limits, internally consiste
 
 ### Candidate library by domain
 
-The following backlog groups the remaining proposals after removing standalone lessons already in the catalog. Versions and extensions need a separate objective before they earn another lesson. In particular, check SSH-2 against the existing SSH exchange, SMB3 against SMB, SNMPv3 against SNMP, and ESP against IPsec. A technology or framework may need a guided scenario spanning several protocols.
+The following backlog groups the remaining proposals after removing standalone lessons already in the catalog. Versions and extensions need a separate objective before they earn another lesson. In particular, check SSH-2 against the existing SSH exchange, SMB3 against SMB and SNMPv3 against SNMP. A technology or framework may need a guided scenario spanning several protocols.
 
 | Domain | Candidates for scope review |
 | --- | --- |
-| Routing and multicast | IS-IS, EIGRP, RIPng, OSPFv3, MP-BGP, BFD, PIM-SM, IGMPv3, MLDv2, VRRP, HSRP, GLBP |
-| Switching | RSTP, MSTP, LACP, LLDP, CDP, VTP, DTP, MACsec, EAPOL, UDLD, ERPS |
-| Overlays and provider transport | GRE, mGRE, NHRP, ESP, AH, L2TP, MPLS, LDP, RSVP-TE, VXLAN, BGP EVPN, Geneve, SRv6 |
-| Voice and video | SDP, RTCP, SRTP, SRTCP, STUN, TURN, ICE, H.323, H.248, MGCP, SCCP, BFCP, MSRP |
+| Routing and multicast | EIGRP, RIPng, OSPFv3, MP-BGP, PIM-SM, IGMPv3, MLDv2, HSRP, GLBP |
+| Switching | RSTP, MSTP, CDP, VTP, DTP, MACsec, EAPOL, UDLD, ERPS |
+| Overlays and provider transport | GRE, mGRE, NHRP, AH, L2TP, MPLS, LDP, RSVP-TE, Geneve, SRv6 |
+| Voice and video | RTCP, SRTP, SRTCP, TURN, H.323, H.248, MGCP, SCCP, BFCP, MSRP |
 | Identity and secure services | LDAP, LDAPS, EAP-TLS, PEAP, SAML 2.0, OAuth 2.0, OpenID Connect, OCSP, ACME, DNSSEC, DoH, DoT, SSH-2 |
-| Management and automation | NETCONF, RESTCONF, gNMI, gRPC, SNMPv3, NetFlow v9, IPFIX, sFlow, Syslog over TLS, PCEP, BMP, TWAMP, OWAMP |
-| Web, transport and messaging | QUIC, HTTP/3, HTTP/2, WebTransport, SCTP, MPTCP, DCCP, AMQP, CoAP, NATS, Kafka wire protocol |
+| Management and automation | RESTCONF, gRPC, SNMPv3, NetFlow v9, IPFIX, sFlow, Syslog over TLS, PCEP, BMP, TWAMP, OWAMP |
+| Web, transport and messaging | HTTP/3, HTTP/2, WebTransport, SCTP, MPTCP, DCCP, AMQP, CoAP, NATS, Kafka wire protocol |
 | Wireless and mobile | IEEE 802.11, WPA2 handshake, WPA3 SAE, CAPWAP, 802.11r, GTP-U, GTP-C, Diameter, NGAP over SCTP, PFCP, NAS, S1AP |
 | Industrial and IoT | Modbus TCP, BACnet/IP, DNP3, EtherNet/IP, PROFINET, EtherCAT, OPC UA, IEC 61850 GOOSE, Zigbee, Thread, LoRaWAN, Bluetooth LE ATT/GATT, Matter, 6LoWPAN |
 | Storage and time | iSCSI, Fibre Channel, FCoE, NVMe/TCP, NVMe/RDMA, RoCEv2, NFSv4, SMB3, SMB Direct, PTP, NTS |
